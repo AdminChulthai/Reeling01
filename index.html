@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ระบบสาวไหม</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://unpkg.com/html5-qrcode"></script>
+  <style>
+    :root {
+      --blue:#1A73E8;--blue-dark:#1557B0;--blue-soft:#E8F0FE;--blue-mid:#ADCCFB;
+      --white:#FFFFFF;--bg:#F0F4FF;--ink:#1C2B4A;--ink-mid:#4A5568;--ink-muted:#9AA5B4;
+      --border:#D6E0F5;--success:#1D8A55;--success-bg:#E6F4ED;
+      --danger:#C0392B;--danger-bg:#FDEDEC;--warn:#B45309;--warn-bg:#FEF3C7;--warn-border:#FDE68A;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+    body{font-family:'Kodchasan',sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;overflow:hidden}
+    .screen{display:none;flex-direction:column;height:100vh}
+    .screen.active{display:flex}
+
+    /* LOGIN */
+    #loginScreen{background:var(--bg);align-items:center;justify-content:center;padding:24px;overflow:hidden}
+    .login-top{width:100%;display:flex;flex-direction:column;align-items:center;margin-bottom:0}
+    .login-divider{width:100%;height:1px;background:var(--border);margin:24px 0}
+    .login-logo{width:80px;height:80px;background:var(--blue-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:20px}
+    .login-logo-inner{width:56px;height:56px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;color:white;box-shadow:0 6px 18px rgba(26,115,232,0.35)}
+    .login-title{font-size:1.6rem;font-weight:600;color:var(--ink);margin-bottom:7px;text-align:center}
+    .login-sub{font-size:0.85rem;color:var(--ink-muted);text-align:center;line-height:1.6}
+    .login-body{width:100%;background:white;border-radius:20px;border:1px solid var(--border);box-shadow:0 4px 24px rgba(26,60,120,0.09);padding:32px 24px 28px}
+    .login-field-label{font-size:0.82rem;font-weight:600;color:var(--ink);margin-bottom:8px;display:block}
+    .login-input-wrap{position:relative;margin-bottom:20px}
+    .login-input{width:100%;padding:14px 16px;border:1.5px solid var(--border);border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:1rem;color:var(--ink);background:var(--bg);transition:all 0.18s;-webkit-appearance:none}
+    .login-input::placeholder{color:var(--ink-muted)}
+    .login-input:focus{outline:none;border-color:var(--blue);background:white;box-shadow:0 0 0 4px rgba(26,115,232,0.1)}
+    .login-btn{width:100%;padding:15px;background:var(--blue);color:white;border:none;border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;transition:all 0.15s;box-shadow:0 4px 14px rgba(26,115,232,0.3)}
+    .login-btn:active{background:var(--blue-dark);transform:scale(0.98)}
+    .login-err{background:var(--danger-bg);border:1px solid rgba(192,57,43,0.2);border-radius:10px;padding:11px 14px;font-size:0.83rem;color:var(--danger);margin-bottom:18px;display:none;align-items:center;gap:9px}
+
+    /* MAIN */
+    #mainScreen{overflow:hidden}
+    .app-bar{background:linear-gradient(135deg,#1A73E8 0%,#1557B0 100%);padding:0 16px;padding-top:max(14px,env(safe-area-inset-top));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));min-height:62px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;box-shadow:0 2px 12px rgba(26,115,232,0.25)}
+    .app-bar-brand{display:flex;align-items:center;gap:10px}
+    .app-bar-logo{width:34px;height:34px;background:rgba(255,255,255,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;color:white}
+    .app-bar-title{font-size:1rem;font-weight:600;color:white}
+    .app-bar-sub{font-size:0.68rem;color:rgba(255,255,255,0.75);font-weight:300}
+    .app-bar-right{display:flex;align-items:center;gap:8px}
+    .mode-pill{font-size:0.7rem;font-weight:600;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,0.22);color:white;letter-spacing:0.03em;border:1px solid rgba(255,255,255,0.3)}
+    .logout-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:0.78rem;font-family:'Kodchasan',sans-serif;display:flex;align-items:center;gap:5px}
+    .nav-bar{position:fixed;bottom:0;width:100%;background:white;border-top:1px solid var(--border);display:flex;box-shadow:0 -2px 12px rgba(26,60,120,0.08);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+    .nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 0 11px;color:var(--ink-muted);cursor:pointer;font-size:0.72rem;font-weight:500;gap:3px;border:none;background:transparent;font-family:'Kodchasan',sans-serif;transition:color 0.2s;position:relative}
+    .nav-tab i{font-size:1.25rem}
+    .nav-tab.active{color:var(--blue)}
+    .nav-tab.stop-active{color:var(--danger)}
+    .nav-tab.hours-active{color:var(--warn)}
+    .nav-tab::before{content:'';position:absolute;top:0;left:15%;right:15%;height:3px;background:var(--blue);border-radius:0 0 4px 4px;opacity:0;transition:opacity 0.2s}
+    .nav-tab.active::before{opacity:1}
+    .nav-tab.stop-active::before{background:var(--danger);opacity:1}
+    .nav-tab.hours-active::before{background:var(--warn);opacity:1}
+    .tab-page{display:none;flex:1;overflow-y:auto;padding:18px 15px calc(90px + env(safe-area-inset-bottom))}
+    .tab-page.active{display:block}
+    .qr-container{width:100%;border-radius:14px;overflow:hidden;display:none;margin-bottom:16px;border:2px solid var(--blue);box-shadow:0 4px 20px rgba(26,115,232,0.2)}
+    .card{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:14px;box-shadow:0 2px 8px rgba(26,60,120,0.06)}
+    .card-header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--blue-soft);border-bottom:1px solid var(--border)}
+    .card-header.warn-header{background:var(--warn-bg);border-bottom-color:var(--warn-border)}
+    .step-badge{width:28px;height:28px;background:var(--blue);color:white;border-radius:50%;font-size:0.78rem;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:background 0.2s}
+    .step-badge.done{background:var(--success)}
+    .step-badge.warn{background:var(--warn)}
+    .card-header-text{font-size:0.9rem;font-weight:600;color:var(--ink);flex:1}
+    .card-body{padding:15px 16px}
+    .btn-scan{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:12px;border:1.5px solid var(--blue);background:var(--blue-soft);color:var(--blue-dark);border-radius:10px;font-family:'Kodchasan',sans-serif;font-size:0.92rem;font-weight:600;cursor:pointer;margin-bottom:10px;transition:all 0.15s}
+    .btn-scan:active{background:var(--blue-mid)}
+    .btn-scan.warn-scan{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+    .field-val{background:var(--bg);border:1px solid var(--border);border-radius:9px;padding:10px 14px;font-size:0.9rem;color:var(--ink-muted);min-height:42px;display:flex;align-items:center;font-family:'Kodchasan',sans-serif}
+    .field-val.filled{color:var(--ink);background:white;font-weight:500}
+    .info-box{background:var(--success-bg);border:1px solid rgba(29,138,85,0.25);border-radius:12px;padding:14px 16px;margin-top:12px;display:none}
+    .info-box-head{display:flex;align-items:center;gap:7px;font-size:0.85rem;font-weight:600;color:var(--success);margin-bottom:10px}
+    .info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+    .info-chip-label{font-size:0.7rem;font-weight:500;color:#2E7D5C;text-transform:uppercase;letter-spacing:0.06em}
+    .info-chip-value{font-size:0.9rem;font-weight:600;color:var(--success)}
+    .field-label{font-size:0.78rem;font-weight:500;color:var(--ink-mid);margin-bottom:6px;display:block}
+    .input-row{display:flex;gap:10px;margin-bottom:14px}
+    .ig{flex:1}
+    input[type="number"],input[type="text"],input[type="date"]{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Kodchasan',sans-serif;font-size:1rem;background:white;color:var(--ink);transition:border-color 0.15s}
+    input[type="number"]:focus,input[type="text"]:focus,input[type="date"]:focus{outline:none;border-color:var(--blue)}
+    .section-label{font-size:0.78rem;font-weight:600;color:var(--ink-mid);text-transform:uppercase;letter-spacing:0.07em;margin:16px 0 10px}
+    textarea.note-input{width:100%;padding:11px 13px;border:1.5px solid var(--border);border-radius:10px;font-family:'Kodchasan',sans-serif;font-size:0.95rem;color:var(--ink);background:white;resize:none;line-height:1.5;transition:border-color 0.15s}
+    textarea.note-input:focus{outline:none;border-color:var(--blue)}
+    textarea.note-input::placeholder{color:var(--ink-muted)}
+
+    .check-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+    .check-pill{display:flex;align-items:center;gap:9px;padding:10px 12px;border:1.5px solid var(--border);border-radius:10px;cursor:pointer;background:white;transition:all 0.15s;user-select:none}
+    .check-pill input{display:none}
+    .check-dot{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s}
+    .check-pill.on{border-color:var(--blue);background:var(--blue-soft)}
+    .check-pill.on .check-dot{background:var(--blue);border-color:var(--blue)}
+    .check-pill.on .check-dot::after{content:'';display:block;width:5px;height:9px;border:2px solid white;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
+    .check-text{font-size:0.84rem;font-weight:500;color:var(--ink-mid);font-family:'Kodchasan',sans-serif}
+    .check-pill.on .check-text{color:var(--blue-dark)}
+    .btn-submit{width:100%;padding:15px;background:linear-gradient(135deg,#1A73E8,#1557B0);color:white;border:none;border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;display:none;align-items:center;justify-content:center;gap:9px;margin-top:18px;box-shadow:0 4px 14px rgba(26,115,232,0.35);transition:opacity 0.15s}
+    .btn-submit:active{opacity:0.8}
+    .btn-submit.stop-mode{background:linear-gradient(135deg,#E53E3E,#C0392B);box-shadow:0 4px 14px rgba(192,57,43,0.3)}
+    .input-err{border-color:var(--danger)!important;background:var(--danger-bg)!important;box-shadow:0 0 0 3px rgba(192,57,43,0.12)!important}
+    .field-err-msg{font-size:0.75rem;color:var(--danger);margin-top:5px;display:flex;align-items:center;gap:5px}
+    .check-grid-err{border:1.5px solid var(--danger);border-radius:10px;padding:8px;background:var(--danger-bg)}
+    .wh-header-card{background:linear-gradient(135deg,#B45309,#92400E);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 4px 16px rgba(180,83,9,0.25);display:flex;align-items:center;gap:14px}
+    .wh-header-icon{width:46px;height:46px;background:rgba(255,255,255,0.2);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;flex-shrink:0}
+    .wh-header-title{font-size:1rem;font-weight:600;color:white}
+    .wh-header-sub{font-size:0.75rem;color:rgba(255,255,255,0.75);margin-top:2px}
+    .order-info-box{background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:12px;padding:14px 16px;margin-top:12px;display:none}
+    .order-info-head{display:flex;align-items:center;gap:7px;font-size:0.85rem;font-weight:600;color:var(--warn);margin-bottom:10px}
+    .order-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+    .order-info-label{font-size:0.7rem;font-weight:500;color:var(--warn);text-transform:uppercase;letter-spacing:0.06em;opacity:0.8}
+    .order-info-value{font-size:0.9rem;font-weight:600;color:var(--warn)}
+    .shift-row{display:flex;gap:9px;margin-bottom:16px}
+    .shift-btn{flex:1;padding:9px 6px;border-radius:9px;border:1.5px solid var(--border);background:white;font-family:'Kodchasan',sans-serif;font-size:0.82rem;font-weight:500;color:var(--ink-mid);cursor:pointer;transition:all 0.15s;display:flex;flex-direction:column;align-items:center;gap:3px}
+    .shift-btn i{font-size:1rem}
+    .shift-btn.on{border-color:var(--warn);background:var(--warn-bg);color:var(--warn)}
+    .member-list{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+    .member-row{background:white;border:1px solid var(--border);border-radius:12px;padding:12px 14px;display:flex;align-items:center;gap:12px}
+    .member-avatar{width:40px;height:40px;border-radius:50%;background:var(--blue-soft);border:1.5px solid var(--blue-mid);display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:600;color:var(--blue-dark);flex-shrink:0;line-height:1}
+    .extra-avatar{background:var(--warn-bg)!important;border-color:var(--warn-border)!important;color:var(--warn)!important}
+    .member-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+    .member-name{font-size:0.9rem;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .member-id{font-size:0.73rem;color:var(--ink-muted)}
+    .hours-side{flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px}
+    .hours-label{font-size:0.65rem;font-weight:500;color:var(--warn);text-transform:uppercase;letter-spacing:0.04em}
+    .hours-input{width:72px;padding:8px 6px;border:1.5px solid var(--border);border-radius:8px;font-family:'Kodchasan',sans-serif;font-size:1rem;font-weight:600;text-align:center;color:var(--ink);background:var(--bg)}
+    .hours-input:focus{outline:none;border-color:var(--warn);background:white}
+    .btn-remove-member{background:none;border:none;cursor:pointer;color:var(--ink-muted);font-size:0.85rem;padding:4px;line-height:1;flex-shrink:0}
+    .btn-remove-member:active{color:var(--danger)}
+    .add-member-bar{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1.5px dashed var(--warn-border)}
+    .add-member-input{flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Kodchasan',sans-serif;font-size:0.9rem;background:white;color:var(--ink)}
+    .add-member-input:focus{outline:none;border-color:var(--warn)}
+    .add-member-input::placeholder{color:var(--ink-muted)}
+    .btn-add-member{padding:10px 14px;background:var(--warn);color:white;border:none;border-radius:9px;font-family:'Kodchasan',sans-serif;font-size:0.85rem;font-weight:600;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap;flex-shrink:0;transition:opacity 0.15s}
+    .btn-add-member:active{opacity:0.75}
+    .search-results{background:white;border:1px solid var(--border);border-radius:10px;margin-top:6px;overflow:hidden;display:none;box-shadow:0 4px 16px rgba(26,60,120,0.10)}
+    .search-result-item{display:flex;align-items:center;gap:10px;padding:11px 14px;cursor:pointer;border-bottom:1px solid var(--border);transition:background 0.12s}
+    .search-result-item:last-child{border-bottom:none}
+    .search-result-item:active{background:var(--warn-bg)}
+    .sri-avatar{width:32px;height:32px;border-radius:50%;background:var(--warn-bg);border:1.5px solid var(--warn-border);display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:600;color:var(--warn);flex-shrink:0}
+    .sri-name{font-size:0.87rem;font-weight:600;color:var(--ink)}
+    .sri-meta{font-size:0.72rem;color:var(--ink-muted)}
+    .sri-add{margin-left:auto;font-size:0.75rem;color:var(--warn);font-weight:600;flex-shrink:0}
+    .state-box{text-align:center;padding:40px 20px;color:var(--ink-muted);font-size:0.9rem}
+    .state-box i{font-size:2.2rem;margin-bottom:10px;display:block;opacity:0.4}
+    .btn-save-hours{width:100%;padding:15px;background:linear-gradient(135deg,#B45309,#92400E);color:white;border:none;border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;box-shadow:0 4px 14px rgba(180,83,9,0.3);transition:opacity 0.15s}
+    .btn-save-hours:active{opacity:0.8}
+    .loading-overlay{position:fixed;inset:0;z-index:500;background:rgba(28,43,74,0.55);display:none;flex-direction:column;align-items:center;justify-content:center}
+    .loading-overlay.show{display:flex}
+    .loading-card{background:white;border-radius:20px;padding:32px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,0.25);min-width:200px}
+    .loading-spinner{width:44px;height:44px;border-radius:50%;border:4px solid var(--blue-soft);border-top-color:var(--blue);animation:spin 0.8s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .loading-text{font-size:0.95rem;font-weight:500;color:var(--ink-mid)}
+    .success-overlay{position:fixed;inset:0;z-index:500;background:rgba(28,43,74,0.55);display:none;align-items:center;justify-content:center}
+    .success-overlay.show{display:flex}
+    .success-card{background:white;border-radius:24px;padding:36px 40px;display:flex;flex-direction:column;align-items:center;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,0.25);min-width:260px;max-width:320px;width:80vw;animation:popIn 0.25s cubic-bezier(0.34,1.56,0.64,1)}
+    @keyframes popIn{from{opacity:0;transform:scale(0.85)}to{opacity:1;transform:scale(1)}}
+    .success-icon{width:68px;height:68px;border-radius:50%;background:var(--success-bg);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--success)}
+    .success-title{font-size:1.1rem;font-weight:600;color:var(--ink);text-align:center}
+    .success-sub{font-size:0.85rem;color:var(--ink-muted);text-align:center;line-height:1.5}
+    .success-btn{width:100%;padding:13px;background:var(--success);color:white;border:none;border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:0.95rem;font-weight:600;cursor:pointer;margin-top:6px;transition:opacity 0.15s}
+    .success-btn:active{opacity:0.8}
+    /* ── Report Tab ── */
+    .report-header-card{background:linear-gradient(135deg,#1D8A55,#145A38);border-radius:16px;padding:18px 20px;margin-bottom:16px;box-shadow:0 4px 16px rgba(29,138,85,0.25);display:flex;align-items:center;gap:14px}
+    .report-header-icon{width:46px;height:46px;background:rgba(255,255,255,0.2);border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:20px;color:white;flex-shrink:0}
+    .report-header-title{font-size:1rem;font-weight:600;color:white}
+    .report-header-sub{font-size:0.75rem;color:rgba(255,255,255,0.75);margin-top:2px}
+    .report-date-row{display:flex;gap:10px;align-items:flex-end;margin-bottom:16px}
+    .report-date-row input[type="date"]{flex:1;padding:10px 12px;border:1.5px solid var(--border);border-radius:9px;font-family:'Kodchasan',sans-serif;font-size:0.95rem;background:white;color:var(--ink)}
+    .btn-load-report{padding:11px 18px;background:var(--success);color:white;border:none;border-radius:9px;font-family:'Kodchasan',sans-serif;font-size:0.88rem;font-weight:600;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:7px;transition:opacity 0.15s;flex-shrink:0}
+    .btn-load-report:active{opacity:0.8}
+    .report-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+    .summary-card{background:white;border-radius:12px;border:1px solid var(--border);padding:14px 16px;text-align:center}
+    .summary-num{font-size:1.6rem;font-weight:600;color:var(--success)}
+    .summary-label{font-size:0.75rem;color:var(--ink-muted);margin-top:2px}
+    .report-table-wrap{background:white;border-radius:14px;border:1px solid var(--border);overflow:hidden}
+    .report-table-head{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--success-bg);border-bottom:1px solid var(--border)}
+    .report-table-title{font-size:0.9rem;font-weight:600;color:var(--success);flex:1}
+    table.report-tbl{width:100%;border-collapse:collapse;font-size:0.83rem}
+    table.report-tbl th{padding:10px 12px;text-align:left;font-weight:600;color:var(--ink-mid);background:var(--bg);border-bottom:1px solid var(--border);font-size:0.78rem;text-transform:uppercase;letter-spacing:0.04em}
+    table.report-tbl td{padding:11px 12px;border-bottom:1px solid var(--border);color:var(--ink)}
+    table.report-tbl tr:last-child td{border-bottom:none}
+    table.report-tbl tr:active td{background:var(--bg)}
+    .hrs-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-weight:600;font-size:0.82rem}
+    .hrs-badge.high{background:var(--success-bg);color:var(--success)}
+    .hrs-badge.mid{background:var(--blue-soft);color:var(--blue-dark)}
+    .hrs-badge.low{background:var(--warn-bg);color:var(--warn)}
+    .shift-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+    .shift-dot.A{background:#F59E0B}
+    .shift-dot.B{background:#3B82F6}
+    .shift-dot.C{background:#6366F1}
+    .report-empty{text-align:center;padding:40px 20px;color:var(--ink-muted);font-size:0.9rem}
+    .report-empty i{font-size:2rem;margin-bottom:10px;display:block;opacity:0.35}
+    .nav-tab.report-active{color:var(--success)}
+    .nav-tab.report-active::before{background:var(--success);opacity:1}
+
+    /* ── Confirm Dialog ── */
+    .confirm-overlay{position:fixed;inset:0;z-index:600;background:rgba(28,43,74,0.6);display:none;align-items:flex-end;justify-content:center}
+    .confirm-overlay.show{display:flex}
+    .confirm-sheet{background:white;border-radius:20px 20px 0 0;padding:24px 20px 32px;width:100%;max-width:480px;animation:slideUp 0.25s ease-out}
+    @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+    .confirm-title{font-size:1rem;font-weight:600;color:var(--ink);margin-bottom:8px}
+    .confirm-sub{font-size:0.85rem;color:var(--ink-muted);margin-bottom:22px;line-height:1.5}
+    .confirm-btns{display:flex;gap:10px}
+    .confirm-btn-cancel{flex:1;padding:13px;border:1.5px solid var(--border);background:white;border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:0.95rem;font-weight:600;color:var(--ink-mid);cursor:pointer}
+    .confirm-btn-ok{flex:1;padding:13px;border:none;background:var(--danger);border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:0.95rem;font-weight:600;color:white;cursor:pointer}
+
+    /* ── History badge on nav ── */
+    .nav-badge{position:absolute;top:6px;right:18%;width:8px;height:8px;background:var(--danger);border-radius:50%}
+
+    /* ── History Tab ── */
+    .hist-card{background:white;border-radius:12px;border:1px solid var(--border);overflow:hidden;margin-bottom:10px;box-shadow:0 1px 4px rgba(26,60,120,0.06)}
+    .hist-header{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--border)}
+    .hist-status{font-size:0.72rem;font-weight:600;padding:3px 9px;border-radius:20px}
+    .hist-status.start{background:var(--success-bg);color:var(--success)}
+    .hist-status.stop{background:var(--danger-bg);color:var(--danger)}
+    .hist-time{font-size:0.78rem;color:var(--ink-muted);margin-left:auto}
+    .hist-body{padding:10px 14px;display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+    .hist-item-label{font-size:0.68rem;color:var(--ink-muted);text-transform:uppercase;letter-spacing:0.05em}
+    .hist-item-value{font-size:0.85rem;font-weight:500;color:var(--ink)}
+
+    /* ── Summary tab extras ── */
+    .period-row{display:flex;gap:8px;margin-bottom:16px}
+    .period-btn{flex:1;padding:9px;border:1.5px solid var(--border);background:white;border-radius:9px;font-family:'Kodchasan',sans-serif;font-size:0.82rem;font-weight:500;color:var(--ink-mid);cursor:pointer;transition:all 0.15s}
+    .period-btn.on{border-color:var(--success);background:var(--success-bg);color:var(--success)}
+
+    /* ── Alert row ── */
+    .alert-row{display:flex;align-items:center;gap:10px;padding:11px 14px;background:var(--danger-bg);border:1px solid rgba(192,57,43,0.2);border-radius:10px;margin-bottom:8px}
+    .alert-icon{color:var(--danger);font-size:1rem;flex-shrink:0}
+    .alert-name{font-size:0.87rem;font-weight:600;color:var(--danger)}
+    .alert-detail{font-size:0.75rem;color:var(--danger);opacity:0.8}
+    .alert-hrs{margin-left:auto;font-size:0.85rem;font-weight:700;color:var(--danger);flex-shrink:0}
+
+    .toast{position:fixed;bottom:86px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:white;padding:10px 22px;border-radius:30px;font-size:0.87rem;font-weight:500;font-family:'Kodchasan',sans-serif;opacity:0;pointer-events:none;transition:all 0.28s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;z-index:300;box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+    .toast.ok{background:var(--success)}
+    .toast.err{background:var(--danger)}
+    .toast.warn{background:var(--warn)}
+  </style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="loginScreen" class="screen active">
+  <div class="login-body">
+    <div class="login-top">
+      <div class="login-logo" style="background:none;border:none;box-shadow:none;width:90px;height:90px"><img src="https://drive.google.com/thumbnail?id=17CcNUSAS3IKT0ieId1Arm9SEogDVqE3d&sz=w200" style="width:90px;height:90px;border-radius:50%;object-fit:cover;" onerror="this.style.display='none';this.parentNode.innerHTML='<div class=login-logo-inner><i class=fa-solid fa-worm></i></div>'"></div>
+      <div class="login-title">ยินดีต้อนรับ</div>
+      <div class="login-sub">ระบบสาวไหม · Silk Production<br>กรุณาเข้าสู่ระบบเพื่อดำเนินการต่อ</div>
+    </div>
+    <div class="login-divider"></div>
+    <div class="login-err" id="loginErr"><i class="fa-solid fa-circle-exclamation"></i><span id="loginErrMsg">รหัสไม่ถูกต้อง</span></div>
+    <label class="login-field-label">รหัสพนักงาน</label>
+    <div class="login-input-wrap">
+      <input class="login-input" type="text" id="loginLeaderCode" placeholder="กรอกรหัสพนักงานของคุณ" autocomplete="off" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <button class="login-btn" id="loginBtn" onclick="doLogin()">เข้าสู่ระบบ</button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="mainScreen" class="screen">
+  <div class="app-bar">
+    <div class="app-bar-brand">
+      <div class="app-bar-logo" style="background:none;padding:0;overflow:hidden"><img src="https://drive.google.com/thumbnail?id=17CcNUSAS3IKT0ieId1Arm9SEogDVqE3d&sz=w200" style="width:34px;height:34px;border-radius:8px;object-fit:cover;" onerror="this.style.display='none'"></div>
+      <div><div class="app-bar-title">ระบบสาวไหม</div><div class="app-bar-sub" id="leaderNameBar">—</div></div>
+    </div>
+    <div class="app-bar-right">
+      <div class="mode-pill" id="modePill">เริ่มผลิต</div>
+      <button class="logout-btn" onclick="doLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
+    </div>
+  </div>
+  <div class="qr-container" id="readerProd"></div>
+  <div class="qr-container" id="readerHours"></div>
+
+  <!-- Production Tab -->
+  <div class="tab-page active" id="tabProduction">
+    <div class="card">
+      <div class="card-header"><div class="step-badge" id="s1">1</div><span class="card-header-text">ข้อมูลเครื่องจักร</span></div>
+      <div class="card-body">
+        <button class="btn-scan" onclick="startScan('machine','prod')"><i class="fa-solid fa-qrcode"></i> สแกน QR เครื่องจักร</button>
+        <div class="field-val" id="machineDisplay">ยังไม่ได้ระบุ</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="step-badge" id="s2">2</div><span class="card-header-text">ใบสั่งผลิต</span></div>
+      <div class="card-body">
+        <button class="btn-scan" onclick="startScan('order','prod')"><i class="fa-solid fa-file-invoice"></i> สแกน QR ใบสั่งผลิต</button>
+        <div class="field-val" id="orderDisplay">ยังไม่ได้ระบุ</div>
+        <div class="info-box" id="infoBox">
+          <div class="info-box-head"><i class="fa-solid fa-circle-check"></i> ตรวจสอบข้อมูลแล้ว</div>
+          <div class="info-grid" id="infoGrid"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="stopModule" style="display:none">
+      <div class="card-header"><div class="step-badge">3</div><span class="card-header-text">ข้อมูลการหยุดผลิต</span></div>
+      <div class="card-body">
+        <div class="input-row"><div class="ig"><label class="field-label">เวลาเปลี่ยนอัก (นาที)</label><input type="number" id="changeTime" placeholder="0" min="0" oninput="clearErr('changeTime')"></div></div>
+        <div class="input-row">
+          <div class="ig"><label class="field-label">จำนวนรอบ</label><input type="number" id="rounds" placeholder="0" min="0" oninput="clearErr('rounds')"></div>
+          <div class="ig"><label class="field-label">จำนวนอัก</label><input type="number" id="totalAuk" placeholder="0" min="0" oninput="clearErr('totalAuk')"></div>
+        </div>
+
+        <div class="section-label">สถานะรังและน้ำ</div>
+        <div class="check-grid">
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="รังเกรด 1"><div class="check-dot"></div><span class="check-text">รังเกรด 1</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="รังเกรด 2"><div class="check-dot"></div><span class="check-text">รังเกรด 2</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="รังไม่ระบุเกรด"><div class="check-dot"></div><span class="check-text">รังไม่ระบุเกรด</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="น้ำดี"><div class="check-dot"></div><span class="check-text">น้ำดี</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="น้ำรีไซเคิล"><div class="check-dot"></div><span class="check-text">น้ำรีไซเคิล</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="เร่งผ่านสลับ"><div class="check-dot"></div><span class="check-text">เร่งผ่านสลับ</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="ดีสด"><div class="check-dot"></div><span class="check-text">ดีสด</span></div>
+          <div class="check-pill" onclick="togglePill(this)"><input type="checkbox" value="ดีแห้ง"><div class="check-dot"></div><span class="check-text">ดีแห้ง</span></div>
+        </div>
+        <div class="section-label" style="margin-top:18px;">หมายเหตุเพิ่มเติม</div>
+        <textarea class="note-input" id="extraNote" rows="3" placeholder="กรอกหมายเหตุ (ถ้ามี)..."></textarea>
+      </div>
+    </div>
+    <button class="btn-submit" id="submitBtn" onclick="handleSave()"><i class="fa-solid fa-floppy-disk"></i> ยืนยันบันทึกข้อมูล</button>
+  </div>
+
+  <!-- Hours Tab -->
+  <div class="tab-page" id="tabHours">
+    <div class="wh-header-card"><div class="wh-header-icon"><i class="fa-solid fa-clock"></i></div><div><div class="wh-header-title">บันทึกชั่วโมงทำงาน</div><div class="wh-header-sub" id="whLeaderName">—</div></div></div>
+    <div class="card">
+      <div class="card-header warn-header"><div class="step-badge warn" id="whS1">1</div><span class="card-header-text">ใบสั่งผลิต</span></div>
+      <div class="card-body">
+        <button class="btn-scan warn-scan" onclick="startScan('whOrder','hours')"><i class="fa-solid fa-qrcode"></i> สแกน QR ใบสั่งผลิต</button>
+        <div class="field-val" id="whOrderDisplay">ยังไม่ได้ระบุ</div>
+        <div class="order-info-box" id="whOrderInfo"><div class="order-info-head"><i class="fa-solid fa-circle-check"></i> ข้อมูลใบสั่งผลิต</div><div class="order-info-grid" id="whOrderGrid"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header warn-header"><div class="step-badge warn">2</div><span class="card-header-text">วันที่และกะ</span></div>
+      <div class="card-body">
+        <label class="field-label">วันที่</label><div style="margin-bottom:14px;"><input type="date" id="whDate"></div>
+        <label class="field-label">กะการทำงาน</label>
+        <div class="shift-row">
+          <button class="shift-btn" id="shiftA" onclick="selectShift('A')"><i class="fa-solid fa-sun"></i> กะเช้า</button>
+          <button class="shift-btn" id="shiftB" onclick="selectShift('B')"><i class="fa-solid fa-cloud-sun"></i> กะบ่าย</button>
+          <button class="shift-btn" id="shiftC" onclick="selectShift('C')"><i class="fa-solid fa-moon"></i> กะดึก</button>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header warn-header"><div class="step-badge warn">3</div><span class="card-header-text">ชั่วโมงทำงานลูกทีม</span><span style="font-size:0.72rem;color:var(--ink-muted);margin-left:auto;" id="memberCount"></span></div>
+      <div class="card-body">
+        <div id="memberListArea"><div class="state-box"><i class="fa-solid fa-users"></i>รายชื่อลูกทีมจะแสดงหลังเข้าสู่ระบบ</div></div>
+        <div class="add-member-bar" id="addMemberBar" style="display:none">
+          <input class="add-member-input" type="text" id="addMemberSearch" placeholder="ค้นหาชื่อ หรือ รหัสพนักงาน..." oninput="searchEmployeeFn(this.value)">
+          <button class="btn-add-member" onclick="searchEmployeeFn(document.getElementById('addMemberSearch').value)"><i class="fa-solid fa-magnifying-glass"></i> ค้นหา</button>
+        </div>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+    <button class="btn-save-hours" onclick="saveWorkHours()"><i class="fa-solid fa-floppy-disk"></i> บันทึกชั่วโมงทำงาน</button>
+  </div>
+
+  <!-- TAB: Report -->
+  <div class="tab-page" id="tabReport">
+    <div class="report-header-card">
+      <div class="report-header-icon"><i class="fa-solid fa-chart-bar"></i></div>
+      <div>
+        <div class="report-header-title">รายงานชั่วโมงทำงาน</div>
+        <div class="report-header-sub" id="reportLeaderName">—</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header" style="background:var(--success-bg);border-bottom-color:rgba(29,138,85,0.2)">
+        <div class="step-badge" style="background:var(--success)"><i class="fa-solid fa-calendar" style="font-size:0.7rem"></i></div>
+        <span class="card-header-text">เลือกช่วงเวลา</span>
+      </div>
+      <div class="card-body">
+        <div class="period-row">
+          <button class="period-btn on" id="periodDay" onclick="selectPeriod('day')">รายวัน</button>
+          <button class="period-btn" id="periodWeek" onclick="selectPeriod('week')">รายสัปดาห์</button>
+          <button class="period-btn" id="periodMonth" onclick="selectPeriod('month')">รายเดือน</button>
+        </div>
+        <div class="report-date-row">
+          <input type="date" id="reportDate">
+          <button class="btn-load-report" onclick="loadReportAndCheck()">
+            <i class="fa-solid fa-magnifying-glass"></i> ดูรายงาน
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="reportContent">
+      <div class="report-empty">
+        <i class="fa-solid fa-chart-bar"></i>
+        เลือกวันที่แล้วกด "ดูรายงาน"
+      </div>
+    </div>
+  </div>
+
+  <!-- History Tab -->
+  <div class="tab-page" id="tabHistory">
+    <div class="wh-header-card" style="background:linear-gradient(135deg,#1557B0,#0D3A7A)">
+      <div class="wh-header-icon"><i class="fa-solid fa-clock-rotate-left"></i></div>
+      <div>
+        <div class="wh-header-title">ประวัติการบันทึกวันนี้</div>
+        <div class="wh-header-sub" id="histLeaderName">—</div>
+      </div>
+    </div>
+    <div id="histContent">
+      <div class="state-box"><i class="fa-solid fa-spinner fa-spin"></i>กำลังโหลด...</div>
+    </div>
+  </div>
+
+  <!-- Confirm Dialog -->
+  <div class="confirm-overlay" id="confirmOverlay">
+    <div class="confirm-sheet">
+      <div class="confirm-title" id="confirmTitle">ยืนยันการออก</div>
+      <div class="confirm-sub" id="confirmSub">ข้อมูลที่กรอกจะหายไป ต้องการออกหรือไม่?</div>
+      <div class="confirm-btns">
+        <button class="confirm-btn-cancel" onclick="closeConfirm(false)">ยกเลิก</button>
+        <button class="confirm-btn-ok" id="confirmOkBtn" onclick="closeConfirm(true)">ออก</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="nav-bar">
+    <button class="nav-tab active" id="navStart" onclick="confirmSwitch('start')"><i class="fa-solid fa-circle-play"></i>เริ่มผลิต</button>
+    <button class="nav-tab" id="navStop" onclick="confirmSwitch('stop')"><i class="fa-solid fa-circle-stop"></i>หยุดผลิต</button>
+    <button class="nav-tab" id="navHours" onclick="confirmSwitch('hours')"><i class="fa-solid fa-clock"></i>ชั่วโมงงาน</button>
+    <button class="nav-tab" id="navReport" onclick="showTab('report')"><i class="fa-solid fa-chart-bar"></i>รายงาน</button>
+    <button class="nav-tab" id="navHistory" onclick="showTab('history')"><i class="fa-solid fa-clock-rotate-left"></i>ประวัติ</button>
+  </nav>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="loading-overlay" id="loadingOverlay"><div class="loading-card"><div class="loading-spinner"></div><div class="loading-text" id="loadingText">กำลังโหลด...</div></div></div>
+<div class="success-overlay" id="successOverlay"><div class="success-card"><div class="success-icon"><i class="fa-solid fa-check"></i></div><div class="success-title" id="successTitle">สำเร็จ</div><div class="success-sub" id="successSub"></div><button class="success-btn" onclick="closeSuccess()">ตกลง</button></div></div>
+
+<script>
+// ══════════════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════════════
+var GAS_URL = 'https://script.google.com/macros/s/AKfycbwsUb-CV0MF6TMdaxMYUVqp3NREUtUy7jbx6i2j14GavDDyg4iXoUWQWfElfOv2AWQ6Mw/exec';
+
+// ══════════════════════════════════════════════
+//  API — ใช้ GET ทุก request (ไม่มีปัญหา CORS Safari)
+//  รูปภาพส่งแบบ chunked ผ่าน GET หลายครั้ง
+// ══════════════════════════════════════════════
+function callAPI(action, data, onSuccess, onError) {
+  var params = '?action=' + encodeURIComponent(action) + '&data=' + encodeURIComponent(JSON.stringify(data));
+  fetch(GAS_URL + params, { method: 'GET' })
+  .then(function(r){ return r.json(); })
+  .then(function(res){ onSuccess(res); })
+  .catch(function(e){ onError(e.message||'เชื่อมต่อไม่ได้'); });
+}
+
+
+
+// REPORT
+var reportPeriod='day';
+var LOW_HOURS_THRESHOLD=4; // แจ้งเตือนถ้าน้อยกว่านี้
+
+function selectPeriod(p){
+  reportPeriod=p;
+  ['day','week','month'].forEach(function(x){
+    document.getElementById('period'+x.charAt(0).toUpperCase()+x.slice(1)).classList.toggle('on',x===p);
+  });
+}
+
+function loadReportAndCheck(){
+  loadReport();
+}
+
+function loadReport(){
+  var date=document.getElementById('reportDate').value;
+  if(!date){toast('กรุณาเลือกวันที่','warn');return}
+  var area=document.getElementById('reportContent');
+  area.innerHTML='<div class="report-empty"><i class="fa-solid fa-spinner fa-spin"></i>กำลังโหลด...</div>';
+  callAPI('getReport',{leaderCode:leaderCode,date:date,period:reportPeriod},function(res){
+    if(!res.success){area.innerHTML='<div class="report-empty"><i class="fa-solid fa-circle-exclamation"></i>'+(res.message||'โหลดไม่ได้')+'</div>';return}
+    var rows=res.rows||[];
+    if(!rows.length){area.innerHTML='<div class="report-empty"><i class="fa-solid fa-calendar-xmark"></i>ไม่พบข้อมูลในช่วงเวลานี้</div>';return}
+
+    // รวมชั่วโมงแต่ละคน
+    var memberMap={};
+    var totalHrs=0;
+    rows.forEach(function(r){
+      totalHrs+=parseFloat(r.hours)||0;
+      if(!memberMap[r.empId])memberMap[r.empId]={name:r.empName,id:r.empId,hrs:0,shifts:[]};
+      memberMap[r.empId].hrs+=parseFloat(r.hours)||0;
+      if(r.shiftLabel && memberMap[r.empId].shifts.indexOf(r.shiftLabel)<0) memberMap[r.empId].shifts.push(r.shiftLabel);
+    });
+    var members=Object.values(memberMap);
+    var alerts=members.filter(function(m){return m.hrs<LOW_HOURS_THRESHOLD});
+
+    var periodLabel=reportPeriod==='day'?'วันที่ '+date:reportPeriod==='week'?'สัปดาห์ของ '+date:'เดือนของ '+date;
+    var html='';
+
+    // แจ้งเตือนชั่วโมงน้อย
+    if(alerts.length){
+      html+='<div class="card" style="border-color:rgba(192,57,43,0.25);margin-bottom:14px">'
+        +'<div class="card-header" style="background:var(--danger-bg);border-bottom-color:rgba(192,57,43,0.15)">'
+        +'<i class="fa-solid fa-triangle-exclamation" style="color:var(--danger);margin-right:8px"></i>'
+        +'<span class="card-header-text" style="color:var(--danger)">ชั่วโมงน้อยกว่า '+LOW_HOURS_THRESHOLD+' ชม.</span>'
+        +'</div><div class="card-body">';
+      alerts.forEach(function(m){
+        html+='<div class="alert-row">'
+          +'<i class="fa-solid fa-user-clock alert-icon"></i>'
+          +'<div><div class="alert-name">'+m.name+'</div>'
+          +'<div class="alert-detail">รหัส '+m.id+'</div></div>'
+          +'<div class="alert-hrs">'+m.hrs.toFixed(1)+' ชม.</div>'
+          +'</div>';
+      });
+      html+='</div></div>';
+    }
+
+    // Summary cards
+    html+='<div class="report-summary">'
+      +'<div class="summary-card"><div class="summary-num">'+totalHrs.toFixed(1)+'</div><div class="summary-label">ชั่วโมงรวม</div></div>'
+      +'<div class="summary-card"><div class="summary-num">'+members.length+'</div><div class="summary-label">จำนวนคน</div></div>'
+      +'</div>';
+
+    // ตารางสรุปรายคน
+    html+='<div class="report-table-wrap">'
+      +'<div class="report-table-head"><i class="fa-solid fa-users" style="color:var(--success);margin-right:8px"></i>'
+      +'<span class="report-table-title">'+periodLabel+'</span></div>'
+      +'<table class="report-tbl"><thead><tr><th>พนักงาน</th><th>กะ</th><th>ชั่วโมง</th></tr></thead><tbody>';
+
+    members.sort(function(a,b){return b.hrs-a.hrs}).forEach(function(m){
+      var badge=m.hrs>=8?'high':m.hrs>=LOW_HOURS_THRESHOLD?'mid':'low';
+      html+='<tr>'
+        +'<td><div style="font-weight:600;color:var(--ink)">'+m.name+'</div>'
+        +'<div style="font-size:0.72rem;color:var(--ink-muted)">'+m.id+'</div></td>'
+        +'<td style="font-size:0.8rem;color:var(--ink-mid)">'+m.shifts.join(', ')+'</td>'
+        +'<td><span class="hrs-badge '+badge+'">'+m.hrs.toFixed(1)+' ชม.</span></td>'
+        +'</tr>';
+    });
+    html+='</tbody></table></div>';
+    // เพิ่มส่วนเช็คการกรอกด้านล่างรายงาน
+    html += buildCheckSection();
+    area.innerHTML=html;
+  },function(e){
+    area.innerHTML='<div class="report-empty"><i class="fa-solid fa-circle-exclamation"></i>'+e+'</div>';
+  });
+}
+
+function buildCheckSection(){
+  if(!teamMembers.length) return '';
+  var date=document.getElementById('reportDate').value;
+  // ดึงข้อมูลชั่วโมงแบบ async แล้วอัปเดต DOM
+  callAPI('getReport',{leaderCode:leaderCode,date:date,period:'day'},function(res){
+    var hoursRows=res.rows||[];
+    var recorded={};
+    hoursRows.forEach(function(r){ recorded[r.empId]=(recorded[r.empId]||0)+(parseFloat(r.hours)||0); });
+    var missing=teamMembers.filter(function(m){return !recorded[m.empId]});
+    var doneList=teamMembers.filter(function(m){return !!recorded[m.empId]});
+    var el=document.getElementById('checkSection');
+    if(!el) return;
+    var html2='';
+    if(!missing.length){
+      html2='<div style="display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--success-bg);border:1px solid rgba(29,138,85,0.2);border-radius:12px">'
+        +'<i class="fa-solid fa-circle-check" style="color:var(--success);font-size:1.3rem"></i>'
+        +'<div><div style="font-weight:600;color:var(--success)">กรอกชั่วโมงครบแล้ว ✓</div>'
+        +'<div style="font-size:0.78rem;color:var(--success);opacity:0.8">'+doneList.length+'/'+teamMembers.length+' คน</div></div></div>';
+    } else {
+      html2='<div style="padding:11px 14px;background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:12px;display:flex;align-items:center;gap:10px;margin-bottom:8px">'
+        +'<i class="fa-solid fa-triangle-exclamation" style="color:var(--warn);font-size:1.1rem"></i>'
+        +'<div><div style="font-weight:600;color:var(--warn)">กรอกยังไม่ครบ</div>'
+        +'<div style="font-size:0.78rem;color:var(--warn)">บันทึกแล้ว '+doneList.length+'/'+teamMembers.length+' คน</div></div></div>';
+      html2+='<div style="background:white;border:1px solid var(--border);border-radius:12px;overflow:hidden">'
+        +'<div style="padding:9px 14px;background:var(--danger-bg);font-size:0.78rem;font-weight:600;color:var(--danger);border-bottom:1px solid rgba(192,57,43,0.15)">'
+        +'<i class="fa-solid fa-user-clock" style="margin-right:6px"></i>ยังไม่ได้กรอก ('+missing.length+' คน)</div>';
+      missing.forEach(function(m){
+        html2+='<div style="display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)">'
+          +'<div style="width:34px;height:34px;border-radius:50%;background:var(--danger-bg);display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;color:var(--danger);flex-shrink:0">'
+          +(m.empName||'??').substring(0,2)+'</div>'
+          +'<div><div style="font-size:0.87rem;font-weight:600;color:var(--ink)">'+m.empName+'</div>'
+          +'<div style="font-size:0.72rem;color:var(--ink-muted)">รหัส '+m.empId+'</div></div></div>';
+      });
+      html2+='</div>';
+    }
+    el.innerHTML=html2;
+  },function(){});
+  return '<div class="card" style="margin-top:14px"><div class="card-header" style="background:var(--blue-soft);border-bottom-color:var(--border)">'
+    +'<div class="step-badge"><i class="fa-solid fa-clipboard-check" style="font-size:0.7rem"></i></div>'
+    +'<span class="card-header-text">สถานะการกรอกชั่วโมง</span></div>'
+    +'<div class="card-body"><div id="checkSection"><div style="color:var(--ink-muted);font-size:0.85rem"><i class="fa-solid fa-spinner fa-spin"></i> กำลังตรวจสอบ...</div></div></div></div>';
+}
+
+// STATE
+var prodMode='start', scannerProd=null, scannerHours=null, currentPlan=null;
+var machineVal='', orderVal='';
+var leaderCode='', leaderName='';
+var teamMembers=[], extraMembers=[], selectedShift='';
+var whOrderId='', whOrderData=null, _successCb=null;
+
+// UI HELPERS
+function toast(msg,type){var t=document.getElementById('toast');t.textContent=msg;t.className='toast show '+(type||'');setTimeout(function(){t.className='toast'},2800)}
+function showScreen(id){document.querySelectorAll('.screen').forEach(function(s){s.classList.remove('active')});document.getElementById(id).classList.add('active')}
+function showLoading(msg){document.getElementById('loadingText').textContent=msg||'กำลังโหลด...';document.getElementById('loadingOverlay').classList.add('show')}
+function hideLoading(){document.getElementById('loadingOverlay').classList.remove('show')}
+function showSuccess(t,s,cb){document.getElementById('successTitle').textContent=t;document.getElementById('successSub').textContent=s||'';document.getElementById('successOverlay').classList.add('show');_successCb=cb||null}
+function closeSuccess(){document.getElementById('successOverlay').classList.remove('show');if(_successCb){_successCb();_successCb=null}}
+function todayISO(){return new Date().toISOString().split('T')[0]}
+function setFV(id,val,filled){var el=document.getElementById(id);if(!el)return;el.textContent=val;el.className='field-val'+(filled?' filled':'')}
+
+// VALIDATION
+function setErr(id,msg){var el=document.getElementById(id);if(!el)return;el.classList.add('input-err');var o=el.parentNode.querySelector('.field-err-msg');if(o)o.remove();if(msg){var d=document.createElement('div');d.className='field-err-msg';d.innerHTML='<i class="fa-solid fa-circle-exclamation"></i>'+msg;el.parentNode.insertBefore(d,el.nextSibling)}}
+function clearErr(id){var el=document.getElementById(id);if(!el)return;el.classList.remove('input-err');var o=el.parentNode.querySelector('.field-err-msg');if(o)o.remove()}
+function clearAllErr(){['changeTime','rounds','totalAuk'].forEach(clearErr);var cg=document.querySelector('.check-grid');if(cg)cg.classList.remove('check-grid-err');var pb=document.getElementById('photoBtnEl');if(pb)pb.classList.remove('photo-btn-err');document.querySelectorAll('.field-err-msg').forEach(function(e){e.remove()})}
+
+// LOGIN
+function doLogin(){
+  var code=document.getElementById('loginLeaderCode').value.trim();
+  if(!code){showLoginErr('กรุณากรอกรหัสหัวหน้าทีม');return}
+  var btn=document.getElementById('loginBtn');
+  btn.disabled=true;btn.textContent='กำลังตรวจสอบ...';
+  showLoading('กำลังตรวจสอบ...');
+  callAPI('login',{leaderCode:code},function(res){
+    hideLoading();btn.disabled=false;btn.textContent='เข้าสู่ระบบ';
+    if(res.success){
+      leaderCode=res.leaderCode;leaderName=res.leaderName;
+      document.getElementById('leaderNameBar').textContent='หัวหน้า: '+leaderName;
+      document.getElementById('whLeaderName').textContent='หัวหน้าทีม: '+leaderName;
+      document.getElementById('loginErr').style.display='none';
+      document.getElementById('loginLeaderCode').value='';
+      loadTeamMembers();showScreen('mainScreen');
+    } else {showLoginErr(res.message||'รหัสไม่ถูกต้อง')}
+  },function(e){hideLoading();btn.disabled=false;btn.textContent='เข้าสู่ระบบ';showLoginErr('เกิดข้อผิดพลาด: '+e)});
+}
+function showLoginErr(msg){document.getElementById('loginErrMsg').textContent=msg;document.getElementById('loginErr').style.display='flex'}
+function doLogout(){leaderCode='';leaderName='';teamMembers=[];extraMembers=[];resetProductionUI();resetHoursUI();showScreen('loginScreen')}
+
+// TABS
+function showTab(tab){
+  document.querySelectorAll('.tab-page').forEach(function(p){p.classList.remove('active')});
+  ['navStart','navStop','navHours','navReport','navHistory'].forEach(function(id){
+    var el=document.getElementById(id); if(el) el.className='nav-tab';
+  });
+  killScan('prod');killScan('hours');
+  if(tab==='production'){
+    document.getElementById('tabProduction').classList.add('active');
+    if(prodMode==='start')document.getElementById('navStart').className='nav-tab active';
+    else document.getElementById('navStop').className='nav-tab active stop-active';
+  } else if(tab==='report'){
+    document.getElementById('tabReport').classList.add('active');
+    document.getElementById('navReport').className='nav-tab active report-active';
+    document.getElementById('reportLeaderName').textContent='หัวหน้าทีม: '+leaderName;
+    if(!document.getElementById('reportDate').value)document.getElementById('reportDate').value=todayISO();
+  } else if(tab==='history'){
+    document.getElementById('tabHistory').classList.add('active');
+    document.getElementById('navHistory').className='nav-tab active';
+    document.getElementById('histLeaderName').textContent='หัวหน้า: '+leaderName;
+    loadHistory();
+  } else {
+    document.getElementById('tabHours').classList.add('active');
+    document.getElementById('navHours').className='nav-tab active hours-active';
+    if(!document.getElementById('whDate').value)document.getElementById('whDate').value=todayISO();
+  }
+}
+
+// ── Confirm before switching when data entered ──
+var _confirmCb=null;
+function confirmSwitch(target){
+  var hasData=(machineVal||orderVal||currentPlan);
+  if(hasData && (target==='start'||target==='stop') && (target!==prodMode||document.getElementById('tabHours').classList.contains('active'))){
+    showConfirm('ออกจากหน้านี้?','ข้อมูลที่กรอกไว้จะหายไป ยืนยันหรือไม่?',function(){
+      if(target==='start'||target==='stop') setMode(target);
+      else showTab(target);
+    });
+  } else {
+    if(target==='start'||target==='stop') setMode(target);
+    else showTab(target);
+  }
+}
+function showConfirm(title,sub,cb){
+  document.getElementById('confirmTitle').textContent=title;
+  document.getElementById('confirmSub').textContent=sub;
+  document.getElementById('confirmOverlay').classList.add('show');
+  _confirmCb=cb||null;
+}
+function closeConfirm(ok){
+  document.getElementById('confirmOverlay').classList.remove('show');
+  if(ok && _confirmCb){_confirmCb();_confirmCb=null;}
+}
+
+// ── History ──
+function loadHistory(){
+  var area=document.getElementById('histContent');
+  area.innerHTML='<div class="state-box"><i class="fa-solid fa-spinner fa-spin"></i>กำลังโหลด...</div>';
+  callAPI('getHistory',{leaderCode:leaderCode,date:todayISO()},function(res){
+    if(!res.success||!res.rows||!res.rows.length){
+      area.innerHTML='<div class="state-box"><i class="fa-solid fa-inbox"></i>ยังไม่มีการบันทึกวันนี้</div>';return;
+    }
+    area.innerHTML=res.rows.map(function(r){
+      var isSt=r.status==='เริ่มผลิต';
+      var t=r.time||'';
+      return '<div class="hist-card">'
+        +'<div class="hist-header">'
+        +'<span class="hist-status '+(isSt?'start':'stop')+'">'+r.status+'</span>'
+        +'<span style="font-size:0.82rem;font-weight:500;color:var(--ink)">เครื่อง '+r.machine+'</span>'
+        +'<span class="hist-time">'+t+'</span>'
+        +'</div>'
+        +'<div class="hist-body">'
+        +'<div><div class="hist-item-label">ใบสั่งผลิต</div><div class="hist-item-value">'+r.orderId+'</div></div>'
+        +'<div><div class="hist-item-label">เกรด</div><div class="hist-item-value">'+r.grade+'</div></div>'
+        +(r.rounds&&r.rounds!=='-'?'<div><div class="hist-item-label">รอบ</div><div class="hist-item-value">'+r.rounds+'</div></div>':'')
+        +(r.notes&&r.notes!=='-'?'<div><div class="hist-item-label">หมายเหตุ</div><div class="hist-item-value">'+r.notes+'</div></div>':'')
+        +'</div></div>';
+    }).join('');
+  },function(){area.innerHTML='<div class="state-box"><i class="fa-solid fa-circle-exclamation"></i>โหลดไม่สำเร็จ</div>'});
+}
+
+// PRODUCTION
+function setMode(m){prodMode=m;var s=m==='stop';document.getElementById('modePill').textContent=s?'หยุดผลิต':'เริ่มผลิต';document.getElementById('stopModule').style.display=s?'block':'none';document.getElementById('submitBtn').className='btn-submit'+(s?' stop-mode':'');resetProductionUI();showTab('production')}
+function resetProductionUI(){
+  currentPlan=null;machineVal='';orderVal='';
+  setFV('machineDisplay','ยังไม่ได้ระบุ',false);setFV('orderDisplay','ยังไม่ได้ระบุ',false);
+  document.getElementById('infoBox').style.display='none';document.getElementById('submitBtn').style.display='none';
+  document.getElementById('s1').classList.remove('done');document.getElementById('s2').classList.remove('done');
+  document.querySelectorAll('.check-pill').forEach(function(p){p.classList.remove('on');p.querySelector('input').checked=false});
+  ['changeTime','rounds','totalAuk'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});
+  clearAllErr();killScan('prod');
+}
+function resetHoursUI(){
+  whOrderId='';whOrderData=null;setFV('whOrderDisplay','ยังไม่ได้ระบุ',false);
+  document.getElementById('whOrderInfo').style.display='none';document.getElementById('whS1').classList.remove('done');
+  selectedShift='';['A','B','C'].forEach(function(x){document.getElementById('shift'+x).classList.remove('on')});
+  extraMembers=[];renderMemberList();
+  var s=document.getElementById('addMemberSearch');if(s)s.value='';
+  var r=document.getElementById('searchResults');if(r)r.style.display='none';
+  killScan('hours');
+}
+function togglePill(el){
+  el.classList.toggle('on');el.querySelector('input').checked=el.classList.contains('on');
+  if(el.classList.contains('on')){var cg=document.querySelector('.check-grid');if(cg)cg.classList.remove('check-grid-err');var ce=document.querySelector('.check-grid-err-msg');if(ce)ce.remove()}
+}
+
+
+
+// QR SCANNER
+function killScan(ctx){
+  if(ctx==='prod'||!ctx){if(scannerProd){scannerProd.stop().catch(function(){});scannerProd=null}document.getElementById('readerProd').style.display='none'}
+  if(ctx==='hours'||!ctx){if(scannerHours){scannerHours.stop().catch(function(){});scannerHours=null}document.getElementById('readerHours').style.display='none'}
+}
+function startScan(target,ctx){
+  killScan('prod');killScan('hours');
+  var rid=ctx==='hours'?'readerHours':'readerProd';
+  document.getElementById(rid).style.display='block';
+  var sc=new Html5Qrcode(rid);
+  if(ctx==='hours')scannerHours=sc;else scannerProd=sc;
+  sc.start({facingMode:'environment'},{fps:15,qrbox:{width:230,height:230}},function(msg){
+    sc.stop().catch(function(){});if(ctx==='hours')scannerHours=null;else scannerProd=null;
+    document.getElementById(rid).style.display='none';
+    if(target==='machine'){machineVal=msg;setFV('machineDisplay',msg,true);document.getElementById('s1').classList.add('done');if(machineVal&&orderVal)fetchPlanData()}
+    else if(target==='order'){orderVal=msg;setFV('orderDisplay',msg,true);if(machineVal&&orderVal)fetchPlanData()}
+    else if(target==='whOrder'){whOrderId=msg;setFV('whOrderDisplay',msg,true);fetchWhOrderData(msg)}
+  }).catch(function(e){toast('กล้องมีปัญหา: '+e,'err')});
+}
+
+// FETCH PLAN
+function fetchPlanData(){
+  showLoading('กำลังตรวจสอบใบสั่งผลิต...');
+  callAPI('getPlan',{orderId:orderVal,machineId:machineVal},function(res){
+    hideLoading();
+    if(res.success){
+      currentPlan=res.data;document.getElementById('s2').classList.add('done');
+      document.getElementById('infoGrid').innerHTML=
+        '<div><div class="info-chip-label">เกรด</div><div class="info-chip-value">'+res.data.grade+'</div></div>'+
+        '<div><div class="info-chip-label">ชนิดรัง</div><div class="info-chip-value">'+res.data.cocoonType+'</div></div>'+
+        '<div><div class="info-chip-label">สายพันธุ์</div><div class="info-chip-value">'+res.data.species+'</div></div>'+
+        '<div><div class="info-chip-label">ขนาด</div><div class="info-chip-value">'+res.data.size+'</div></div>';
+      document.getElementById('infoBox').style.display='block';document.getElementById('submitBtn').style.display='flex';
+    } else {toast(res.message,'err');orderVal='';setFV('orderDisplay','ยังไม่ได้ระบุ',false)}
+  },function(e){hideLoading();toast('เกิดข้อผิดพลาด: '+e,'err')});
+}
+
+// HANDLE SAVE
+function handleSave(){
+  clearAllErr();
+  var checks=[].slice.call(document.querySelectorAll('.check-pill.on input')).map(function(c){return c.value});
+  if(prodMode==='stop'){
+    var hasErr=false;
+    var ct=document.getElementById('changeTime').value;
+    var rd=document.getElementById('rounds').value;
+    var ak=document.getElementById('totalAuk').value;
+    if(!ct||Number(ct)<0){setErr('changeTime','กรุณากรอกเวลาเปลี่ยนอัก');hasErr=true}
+    if(!rd||Number(rd)<=0){setErr('rounds','กรุณากรอกจำนวนรอบ');hasErr=true}
+    if(!ak||Number(ak)<=0){setErr('totalAuk','กรุณากรอกจำนวนอัก');hasErr=true}
+    if(checks.length===0){var cg=document.querySelector('.check-grid');if(cg){cg.classList.add('check-grid-err');var d2=document.createElement('div');d2.className='field-err-msg check-grid-err-msg';d2.style.marginTop='8px';d2.innerHTML='<i class="fa-solid fa-circle-exclamation"></i>กรุณาเลือกสถานะรังและน้ำอย่างน้อย 1 รายการ';cg.parentNode.appendChild(d2)}hasErr=true}
+    if(hasErr){toast('กรุณากรอกข้อมูลให้ครบ','err');var fe=document.querySelector('.input-err,.photo-btn-err,.check-grid-err');if(fe)fe.scrollIntoView({behavior:'smooth',block:'center'});return}
+  }
+  var sb=document.getElementById('submitBtn');
+  sb.disabled=true;sb.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
+  showLoading('กำลังบันทึกข้อมูล...');
+  var payload={
+    status:prodMode==='start'?'เริ่มผลิต':'หยุดผลิต',
+    machine:machineVal,orderId:orderVal,
+    size:currentPlan?currentPlan.size:'',grade:currentPlan?currentPlan.grade:'',
+    cocoonType:currentPlan?currentPlan.cocoonType:'',species:currentPlan?currentPlan.species:'',
+    shiftLeader1:currentPlan?currentPlan.shiftLeader1:'',shiftLeader2:currentPlan?currentPlan.shiftLeader2:'',
+    changeTime:document.getElementById('changeTime')?document.getElementById('changeTime').value||0:0,
+    rounds:document.getElementById('rounds')?document.getElementById('rounds').value||0:0,
+    totalAuk:document.getElementById('totalAuk')?document.getElementById('totalAuk').value||0:0,
+    notes:checks.join(', '),
+    extraNote:document.getElementById('extraNote')?document.getElementById('extraNote').value.trim():'',
+    leaderCode:leaderCode
+};
+  // Step 1: บันทึกข้อมูลก่อน (ไม่รอรูป)
+  callAPI('saveData',{payload:payload},function(res){
+    hideLoading();sb.disabled=false;sb.innerHTML='<i class="fa-solid fa-floppy-disk"></i> ยืนยันบันทึกข้อมูล';
+    if(res&&res.success){
+      var ml=prodMode==='start'?'เริ่มผลิต':'หยุดผลิต';
+      var rowId=res.rowId||null;
+      showSuccess('บันทึกข้อมูลสำเร็จ','บันทึก'+ml+' เครื่อง '+machineVal+'\nใบสั่งผลิต '+orderVal+' เรียบร้อยแล้ว',function(){setMode(prodMode)});
+
+    } else {toast('เกิดข้อผิดพลาด: '+(res&&res.message||'ไม่ทราบสาเหตุ'),'err')}
+  },function(e){hideLoading();toast('เกิดข้อผิดพลาด: '+e,'err');sb.disabled=false;sb.innerHTML='<i class="fa-solid fa-floppy-disk"></i> ยืนยันบันทึกข้อมูล'});
+}
+
+// HOURS
+function fetchWhOrderData(orderId){
+  showLoading('กำลังตรวจสอบใบสั่งผลิต...');
+  callAPI('getOrder',{orderId:orderId},function(res){
+    hideLoading();
+    if(res.success){
+      whOrderData=res.data;document.getElementById('whS1').classList.add('done');
+      document.getElementById('whOrderGrid').innerHTML=
+        '<div><div class="order-info-label">รหัสใบสั่งผลิต</div><div class="order-info-value">'+orderId+'</div></div>'+
+        '<div><div class="order-info-label">เกรด</div><div class="order-info-value">'+res.data.grade+'</div></div>'+
+        '<div><div class="order-info-label">ชนิดรัง</div><div class="order-info-value">'+res.data.cocoonType+'</div></div>'+
+        '<div><div class="order-info-label">สายพันธุ์</div><div class="order-info-value">'+res.data.species+'</div></div>';
+      document.getElementById('whOrderInfo').style.display='block';
+    } else {toast('ไม่พบใบสั่งผลิตนี้','err');whOrderId='';whOrderData=null;setFV('whOrderDisplay','ยังไม่ได้ระบุ',false);document.getElementById('whS1').classList.remove('done')}
+  },function(e){hideLoading();toast('เกิดข้อผิดพลาด: '+e,'err')});
+}
+
+function loadTeamMembers(){
+  document.getElementById('memberListArea').innerHTML='<div class="state-box"><i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดรายชื่อ...</div>';
+  callAPI('getMembers',{leaderCode:leaderCode},function(res){
+    if(res.success&&res.members.length>0){teamMembers=res.members;renderMemberList()}
+    else{document.getElementById('memberListArea').innerHTML='<div class="state-box"><i class="fa-solid fa-users-slash"></i>ไม่พบรายชื่อลูกทีม</div>'}
+  },function(){document.getElementById('memberListArea').innerHTML='<div class="state-box"><i class="fa-solid fa-circle-exclamation"></i>โหลดข้อมูลไม่สำเร็จ</div>'});
+}
+
+function renderMemberList(){
+  var all=teamMembers.concat(extraMembers);
+  document.getElementById('memberCount').textContent=all.length+' คน';
+  if(!all.length){document.getElementById('memberListArea').innerHTML='<div class="state-box"><i class="fa-solid fa-users-slash"></i>ไม่พบรายชื่อลูกทีม</div>'}
+  else{
+    document.getElementById('memberListArea').innerHTML='<div class="member-list">'+all.map(function(m,i){
+      var init=(m.empName||'??').trim().substring(0,2);
+      var ie=i>=teamMembers.length;
+      return '<div class="member-row"><div class="'+(ie?'member-avatar extra-avatar':'member-avatar')+'">'+init+'</div><div class="member-info"><div class="member-name">'+m.empName+'</div><div class="member-id">รหัส '+m.empId+'</div></div><div class="hours-side"><span class="hours-label">ชั่วโมง</span><input class="hours-input" type="number" id="hrs_'+i+'" min="0" max="24" step="0.5" placeholder="0.0"></div>'+(ie?'<button class="btn-remove-member" onclick="removeMember('+i+')"><i class="fa-solid fa-xmark"></i></button>':'')+'</div>';
+    }).join('')+'</div>';
+  }
+  if(teamMembers.length>0||extraMembers.length>0)document.getElementById('addMemberBar').style.display='flex';
+}
+
+function removeMember(idx){var ei=idx-teamMembers.length;if(ei>=0){extraMembers.splice(ei,1);renderMemberList()}}
+
+var _st=null;
+function searchEmployeeFn(q){
+  clearTimeout(_st);var box=document.getElementById('searchResults');
+  q=(q||'').trim();if(!q){box.style.display='none';return}
+  _st=setTimeout(function(){
+    box.innerHTML='<div style="padding:12px 14px;font-size:0.82rem;color:var(--ink-muted)"><i class="fa-solid fa-spinner fa-spin"></i> กำลังค้นหา...</div>';box.style.display='block';
+    callAPI('search',{query:q},function(res){
+      if(!res.results||!res.results.length){box.innerHTML='<div style="padding:12px 14px;font-size:0.82rem;color:var(--ink-muted)">ไม่พบพนักงานที่ค้นหา</div>';return}
+      var all=teamMembers.concat(extraMembers);
+      box.innerHTML=res.results.map(function(r){
+        var already=all.some(function(m){return m.empId===r.empId});
+        var init=(r.empName||'??').trim().substring(0,2);
+        var da=already?'':' data-eid="'+r.empId+'" data-ename="'+r.empName.replace(/"/g,'')+'"';
+        return '<div class="search-result-item"'+da+'><div class="sri-avatar">'+init+'</div><div><div class="sri-name">'+r.empName+'</div><div class="sri-meta">รหัส '+r.empId+' · '+(r.leaderName||'—')+'</div></div>'+(already?'<span class="sri-add" style="color:var(--ink-muted)"><i class="fa-solid fa-check"></i> เพิ่มแล้ว</span>':'<span class="sri-add"><i class="fa-solid fa-plus"></i> เพิ่ม</span>')+'</div>';
+      }).join('');
+      box.style.display='block';
+      box.onclick=function(e){var row=e.target.closest('.search-result-item');if(!row||!row.dataset.eid)return;addExtraMember(row.dataset.eid,row.dataset.ename)};
+    },function(){box.innerHTML='<div style="padding:12px 14px;font-size:0.82rem;color:var(--danger)">ค้นหาไม่สำเร็จ</div>'});
+  },350);
+}
+
+function addExtraMember(empId,empName){
+  if(teamMembers.concat(extraMembers).some(function(m){return m.empId===empId})){toast('เพิ่มคนนี้ไปแล้ว','warn');return}
+  extraMembers.push({empId:empId,empName:empName});
+  document.getElementById('addMemberSearch').value='';document.getElementById('searchResults').style.display='none';
+  renderMemberList();toast(empName+' เพิ่มเข้าทีมแล้ว','ok');
+}
+
+function selectShift(s){selectedShift=s;['A','B','C'].forEach(function(x){document.getElementById('shift'+x).classList.toggle('on',x===s)})}
+
+function saveWorkHours(){
+  var date=document.getElementById('whDate').value;
+  if(!date){toast('กรุณาเลือกวันที่','warn');return}
+  if(!selectedShift){toast('กรุณาเลือกกะการทำงาน','warn');return}
+  if(!teamMembers.length){toast('ไม่มีรายชื่อลูกทีม','warn');return}
+  var allM=teamMembers.concat(extraMembers);
+  var rows=allM.map(function(m,i){return{empId:m.empId,empName:m.empName,isExtra:i>=teamMembers.length,hours:parseFloat((document.getElementById('hrs_'+i)||{}).value)||0}});
+  if(!rows.some(function(r){return r.hours>0})){toast('กรุณากรอกชั่วโมงอย่างน้อย 1 คน','warn');return}
+  var btn=document.querySelector('.btn-save-hours');
+  btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
+  showLoading('กำลังบันทึกชั่วโมงทำงาน...');
+  callAPI('saveHours',{payload:{date:date,shift:selectedShift,leaderCode:leaderCode,leaderName:leaderName,orderId:whOrderId,orderData:whOrderData,rows:rows}},
+    function(){hideLoading();btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-floppy-disk"></i> บันทึกชั่วโมงทำงาน';showSuccess('บันทึกสำเร็จ','บันทึกชั่วโมงทำงานเรียบร้อยแล้ว',function(){resetHoursUI();document.getElementById('whDate').value=todayISO()})},
+    function(e){hideLoading();toast('เกิดข้อผิดพลาด: '+e,'err');btn.disabled=false;btn.innerHTML='<i class="fa-solid fa-floppy-disk"></i> บันทึกชั่วโมงทำงาน'});
+}
+</script>
+</body>
+</html>
