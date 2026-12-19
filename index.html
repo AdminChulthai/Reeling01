@@ -576,6 +576,7 @@
     <div class="card" id="startModule">
       <div class="card-header"><div class="step-badge">3</div><span class="card-header-text">ข้อมูลการเริ่มผลิต</span></div>
       <div class="card-body">
+        <div class="input-row"><div class="ig"><label class="field-label">ความเร็วรอบเริ่มต้น</label><input type="text" inputmode="decimal" autocomplete="off" id="startRpm" placeholder="เช่น 120 หรือ 120.5" oninput="clearErr('startRpm')"></div></div>
         <div class="input-row">
           <div class="ig"><label class="field-label">จำนวนรอบ</label><input type="text" inputmode="numeric" id="startRounds" placeholder="0" oninput="fmtNum('startRounds')"></div>
           <div class="ig"><label class="field-label">จำนวนอัก</label><input type="text" inputmode="numeric" id="startAuk" placeholder="0" oninput="fmtNum('startAuk')"></div>
@@ -2157,7 +2158,7 @@ function setFV(id,val,filled){var el=document.getElementById(id);if(!el)return;e
 // VALIDATION
 function setErr(id,msg){var el=document.getElementById(id);if(!el)return;el.classList.add('input-err');var o=el.parentNode.querySelector('.field-err-msg');if(o)o.remove();if(msg){var d=document.createElement('div');d.className='field-err-msg';d.innerHTML='<i class="fa-solid fa-circle-exclamation"></i>'+msg;el.parentNode.insertBefore(d,el.nextSibling)}}
 function clearErr(id){var el=document.getElementById(id);if(!el)return;el.classList.remove('input-err');var o=el.parentNode.querySelector('.field-err-msg');if(o)o.remove()}
-function clearAllErr(){['changeTime','rounds','totalAuk','startRounds','startAuk'].forEach(clearErr);var cg=document.querySelector('.check-grid');if(cg)cg.classList.remove('check-grid-err');var pb=document.getElementById('photoBtnEl');if(pb)pb.classList.remove('photo-btn-err');document.querySelectorAll('.field-err-msg').forEach(function(e){e.remove()})}
+function clearAllErr(){['changeTime','rounds','totalAuk','startRpm','startRounds','startAuk'].forEach(clearErr);var cg=document.querySelector('.check-grid');if(cg)cg.classList.remove('check-grid-err');var pb=document.getElementById('photoBtnEl');if(pb)pb.classList.remove('photo-btn-err');document.querySelectorAll('.field-err-msg').forEach(function(e){e.remove()})}
 function fmtNum(id){var el=document.getElementById(id);if(!el)return;var raw=el.value.replace(/,/g,'').replace(/[^0-9]/g,'');el.value=raw===''?'':parseInt(raw,10).toLocaleString('en-US');clearErr(id)}
 function rawNum(id){var el=document.getElementById(id);if(!el)return'';return el.value.replace(/,/g,'')}
 
@@ -2351,7 +2352,7 @@ function resetProductionUI(){
   document.getElementById('infoBox').style.display='none';document.getElementById('submitBtn').style.display='flex';
   document.getElementById('s1').classList.remove('done');document.getElementById('s2').classList.remove('done');
   document.querySelectorAll('.check-pill').forEach(function(p){p.classList.remove('on');p.querySelector('input').checked=false});
-  ['changeTime','rounds','totalAuk','startRounds','startAuk'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});
+  ['changeTime','rounds','totalAuk','startRpm','startRounds','startAuk'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});
   clearAllErr();killScan('prod');
 }
 function resetHoursUI(){
@@ -2825,6 +2826,9 @@ function handleSave(){
     var hasErr=false;
     var srd=rawNum('startRounds');
     var sak=rawNum('startAuk');
+    var srpmRaw=document.getElementById('startRpm').value.trim();
+    if(srpmRaw===''){setErr('startRpm','กรุณากรอกความเร็วรอบเริ่มต้น');hasErr=true}
+    else if(parseRpm(srpmRaw)===null){setErr('startRpm','ต้องเป็นตัวเลขมากกว่า 0 (ใช้จุดเป็นทศนิยม)');hasErr=true}
     if(srd===''){setErr('startRounds','กรุณากรอกจำนวนรอบ');hasErr=true}
     if(sak===''){setErr('startAuk','กรุณากรอกจำนวนอัก');hasErr=true}
     if(hasErr){toast('กรุณากรอกข้อมูลให้ครบ','err');var fe=document.querySelector('.input-err');if(fe)fe.scrollIntoView({behavior:'smooth',block:'center'});return}
@@ -2852,6 +2856,7 @@ function handleSave(){
     changeTime:document.getElementById('changeTime')?document.getElementById('changeTime').value||0:0,
     rounds:parseInt(prodMode==='start'?rawNum('startRounds'):rawNum('rounds'),10)||0,
     totalAuk:parseInt(prodMode==='start'?rawNum('startAuk'):rawNum('totalAuk'),10)||0,
+    startRpm:prodMode==='start'?parseRpm(document.getElementById('startRpm').value):null,
     notes:checks.join(', '),
     extraNote:document.getElementById('extraNote')?document.getElementById('extraNote').value.trim():'',
     leaderCode:leaderCode
@@ -2862,7 +2867,8 @@ function handleSave(){
     if(res&&res.success){
       var ml=prodMode==='start'?'เริ่มผลิต':'หยุดผลิต';
       var rowId=res.rowId||null;
-      showSuccess('บันทึกข้อมูลสำเร็จ','บันทึก'+ml+' เครื่อง '+machineVal+'\nใบสั่งผลิต '+orderVal+' เรียบร้อยแล้ว',function(){setMode(prodMode)});
+      showSuccess('บันทึกข้อมูลสำเร็จ','บันทึก'+ml+' เครื่อง '+machineVal+'\nใบสั่งผลิต '+orderVal+(payload.startRpm?'\nความเร็วรอบเริ่มต้น '+payload.startRpm:'')+' เรียบร้อยแล้ว',function(){setMode(prodMode)});
+      if(res.rpmError)toast('บันทึกการผลิตแล้ว แต่บันทึกความเร็วรอบไม่สำเร็จ: '+res.rpmError,'err');
 
     } else {toast('เกิดข้อผิดพลาด: '+(res&&res.message||'ไม่ทราบสาเหตุ'),'err')}
   },function(e){hideLoading();toast('เกิดข้อผิดพลาด: '+e,'err');sb.disabled=false;sb.innerHTML='<i class="fa-solid fa-floppy-disk"></i> ยืนยันบันทึกข้อมูล'});
