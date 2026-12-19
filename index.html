@@ -6,7 +6,7 @@
   <title>ระบบสาวไหม</title>
   <link href="https://fonts.googleapis.com/css2?family=Kodchasan:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <script src="https://unpkg.com/html5-qrcode"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
   <style>
     :root {
@@ -16,8 +16,8 @@
       --danger:#C0392B;--danger-bg:#FDEDEC;--warn:#B45309;--warn-bg:#FEF3C7;--warn-border:#FDE68A;
     }
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
-    body{font-family:'Kodchasan',sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;overflow:hidden;font-size:16px;-webkit-text-size-adjust:100%}
-    .screen{display:none;flex-direction:column;height:100vh}
+    body{font-family:'Kodchasan',sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;font-size:16px;-webkit-text-size-adjust:100%}
+    .screen{display:none;flex-direction:column;height:100vh;height:100dvh}
     .screen.active{display:flex}
 
     /* LOGIN */
@@ -60,6 +60,7 @@
     .login-logo-inner{width:60px;height:60px;background:var(--blue);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;color:white}
     .login-title{font-size:1.9rem;font-weight:700;color:var(--ink);margin-bottom:6px;text-align:center}
     .login-sub{font-size:0.95rem;color:var(--ink-mid);text-align:center;line-height:1.8}
+    .login-version{margin-top:10px;font-size:0.75rem;color:var(--ink-muted);text-align:center;letter-spacing:0.04em;opacity:0.75}
 
     .login-body{
       background:white;
@@ -113,8 +114,61 @@
     .mode-pill{font-size:1rem;font-weight:600;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,0.22);color:white;letter-spacing:0.03em;border:1px solid rgba(255,255,255,0.3)}
     .logout-btn{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.3);color:white;border-radius:8px;padding:5px 9px;cursor:pointer;font-size:0.78rem;font-family:'Kodchasan',sans-serif;display:flex;align-items:center;gap:5px}
     .nav-bar{position:fixed;bottom:0;width:100%;background:white;border-top:1px solid var(--border);display:flex;box-shadow:0 -2px 12px rgba(26,60,120,0.08);z-index:100;padding-bottom:env(safe-area-inset-bottom)}
-    .nav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 0 12px;color:var(--ink-muted);cursor:pointer;font-size:0.78rem;font-weight:600;gap:4px;border:none;background:transparent;font-family:'Kodchasan',sans-serif;transition:color 0.2s;position:relative}
-    .nav-tab i{font-size:1.4rem}
+    .nav-tab{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 1px 11px;color:var(--ink-muted);cursor:pointer;font-size:clamp(0.62rem,2.9vw,0.78rem);font-weight:600;gap:4px;border:none;background:transparent;font-family:'Kodchasan',sans-serif;transition:color 0.2s;position:relative;white-space:nowrap}
+    .nav-tab i{font-size:clamp(1.1rem,5vw,1.4rem)}
+    /* เครื่องหยุด */
+    .card-header.down-header{background:#FDECEA;border-bottom-color:rgba(192,57,43,0.2)}
+    .step-badge.down{background:var(--danger)}
+    .btn-scan.down-scan{border-color:var(--danger);background:#FDECEA;color:var(--danger)}
+    .down-info{background:#FDECEA;border:1px solid rgba(192,57,43,0.25);border-radius:12px;padding:14px 16px;margin-top:12px;display:none}
+    .down-info-head{display:flex;align-items:center;gap:7px;font-size:0.85rem;font-weight:600;color:var(--danger);margin-bottom:10px}
+    .down-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+    .down-info-label{font-size:0.78rem;color:var(--ink-muted)}
+    .down-info-value{font-size:0.95rem;font-weight:600;color:var(--ink);word-break:break-word}
+    .cause-group{margin-bottom:14px}
+    .cause-group:last-child{margin-bottom:0}
+    .cause-group-title{font-size:0.88rem;font-weight:700;color:var(--danger);margin-bottom:7px;display:flex;align-items:center;gap:7px}
+    .cause-list{display:flex;flex-direction:column;gap:7px}
+    .cause-opt{display:flex;align-items:center;gap:11px;width:100%;padding:12px 13px;border:2px solid var(--border);border-radius:11px;background:white;font-family:'Kodchasan',sans-serif;font-size:0.9rem;font-weight:500;color:var(--ink);text-align:left;cursor:pointer;line-height:1.4;transition:all 0.12s}
+    .cause-opt .cause-dot{width:22px;height:22px;border-radius:6px;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .cause-opt.on{border-color:var(--danger);background:#FDECEA;color:var(--danger);font-weight:700}
+    .cause-opt.on .cause-dot{border-color:var(--danger);background:var(--danger)}
+    .cause-opt.on .cause-dot::after{content:'';width:6px;height:11px;border:solid white;border-width:0 3px 3px 0;transform:rotate(45deg);margin-top:-3px}
+    .cause-hint{font-size:0.8rem;color:var(--ink-muted);margin-bottom:12px;display:flex;align-items:center;gap:6px}
+    .cause-other{margin-top:8px;display:none}
+    .cause-wrap-err{outline:2px solid var(--danger);outline-offset:4px;border-radius:12px}
+    .time-row{display:flex;align-items:flex-end;gap:10px}
+    .time-row .tcol{flex:1}
+    .time-row .tsep{font-size:1.6rem;font-weight:700;color:var(--ink-mid);padding-bottom:10px}
+    .time-row label{font-size:0.82rem;font-weight:600;color:var(--ink-mid);display:block;margin-bottom:6px;text-align:center}
+    .time-row select{width:100%;padding:13px 12px;border:2px solid var(--border);border-radius:11px;font-family:'Kodchasan',sans-serif;font-size:1.2rem;font-weight:600;text-align:center;text-align-last:center;background:white;color:var(--ink);-webkit-appearance:none;appearance:none}
+    .time-row select:focus{outline:none;border-color:var(--danger)}
+    .round-time select:focus{border-color:var(--blue)}
+    .round-info{background:var(--blue-soft);border:1px solid rgba(26,115,232,0.25);border-radius:12px;padding:14px 16px;margin-top:12px;display:none}
+    .round-info-head{display:flex;align-items:center;gap:7px;font-size:0.85rem;font-weight:600;color:var(--blue-dark);margin-bottom:10px}
+    .rpm-input{width:100%;padding:13px 14px;border:2px solid var(--border);border-radius:11px;font-family:'Kodchasan',sans-serif;font-size:1.25rem;font-weight:600;text-align:center;color:var(--ink);background:white}
+    .rpm-input:focus{outline:none;border-color:var(--blue)}
+    .dr-overlay{position:fixed;inset:0;z-index:450;background:rgba(28,43,74,0.6);display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+    .dr-overlay.show{display:flex}
+    .dr-card{background:white;border-radius:18px;width:100%;max-width:440px;max-height:100%;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;box-shadow:0 10px 40px rgba(0,0,0,0.35)}
+    .dr-title{font-size:1.05rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+    .dr-title i{color:var(--danger)}
+    .dr-sub{font-size:0.8rem;color:var(--ink-muted);margin-top:-6px}
+    .dr-text{width:100%;min-height:120px;flex-shrink:0;overflow:hidden;padding:12px 13px;border:1.5px solid var(--border);border-radius:12px;background:var(--bg);font-family:'Kodchasan',sans-serif;font-size:0.92rem;line-height:1.65;color:var(--ink);resize:none;white-space:pre-wrap}
+    .dr-btn{width:100%;padding:14px;border-radius:12px;font-family:'Kodchasan',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;border:none}
+    .dr-copy{background:var(--blue-soft);color:var(--blue);border:2px solid var(--blue)}
+    .dr-copy.done{background:var(--success-bg);color:var(--success);border-color:var(--success)}
+    .dr-save{background:linear-gradient(135deg,#E53E3E,#C0392B);color:white;box-shadow:0 4px 14px rgba(192,57,43,0.3)}
+    .dr-back{background:transparent;color:var(--ink-mid);padding:10px;font-weight:600;font-size:0.92rem}
+    .more-backdrop{position:fixed;inset:0;z-index:140;display:none}
+    .more-backdrop.show{display:block}
+    .more-menu{position:fixed;right:8px;bottom:calc(72px + env(safe-area-inset-bottom));z-index:150;background:white;border:1px solid var(--border);border-radius:14px;box-shadow:0 8px 28px rgba(26,60,120,0.22);padding:6px;min-width:180px;display:none;flex-direction:column;gap:2px}
+    .more-menu.show{display:flex}
+    .more-item{display:flex;align-items:center;gap:12px;padding:13px 14px;border:none;background:transparent;border-radius:10px;font-family:'Kodchasan',sans-serif;font-size:0.95rem;font-weight:600;color:var(--ink);cursor:pointer;text-align:left}
+    .more-item i{width:20px;text-align:center;font-size:1.1rem;color:var(--ink-muted)}
+    .more-item:active{background:var(--blue-soft)}
+    .more-item.active{background:var(--blue-soft);color:var(--blue)}
+    .more-item.active i{color:var(--blue)}
     .nav-tab.active{color:var(--blue)}
     .nav-tab.stop-active{color:var(--danger)}
     .nav-tab.hours-active{color:var(--warn)}
@@ -122,9 +176,38 @@
     .nav-tab.active::before{opacity:1}
     .nav-tab.stop-active::before{background:var(--danger);opacity:1}
     .nav-tab.hours-active::before{background:var(--warn);opacity:1}
-    .tab-page{display:none;flex:1;overflow-y:auto;padding:18px 15px calc(90px + env(safe-area-inset-bottom))}
+    .tab-page{display:none;flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 15px calc(120px + env(safe-area-inset-bottom))}
     .tab-page.active{display:block}
     .qr-container{width:100%;border-radius:14px;overflow:hidden;display:none;margin-bottom:16px;border:2px solid var(--blue);box-shadow:0 4px 20px rgba(26,115,232,0.2)}
+    /* QR SCAN MODAL */
+    .scan-overlay{position:fixed;inset:0;z-index:400;background:rgba(10,20,40,0.85);display:none;align-items:center;justify-content:center;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom))}
+    .scan-overlay.show{display:flex}
+    .scan-card{background:white;border-radius:18px;width:100%;max-width:480px;max-height:100%;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 40px rgba(0,0,0,0.35)}
+    .scan-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .scan-title{font-size:1rem;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:8px}
+    .scan-title i{color:var(--blue)}
+    .scan-x{width:38px;height:38px;border-radius:50%;border:none;background:#F1F5F9;color:var(--ink);font-size:1.1rem;cursor:pointer;flex-shrink:0}
+    .scan-view{position:relative;width:100%;min-height:220px;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .scan-frame{position:absolute;display:none;border:3px solid rgba(255,255,255,0.95);border-radius:14px;box-shadow:0 0 0 9999px rgba(0,0,0,0.38);pointer-events:none;z-index:4}
+    .scan-frame.show{display:block}
+    #qrReader{width:100%;border:none!important}
+    #qrReader video{display:block;width:100%!important;height:auto!important;object-fit:contain}
+    .scan-status{position:absolute;left:0;right:0;bottom:0;padding:10px 12px;text-align:center;color:white;font-size:0.82rem;font-weight:600;background:linear-gradient(transparent,rgba(0,0,0,0.7));pointer-events:none;z-index:5}
+    .scan-status.err{background:rgba(192,57,43,0.92)}
+    .scan-tools{display:none;align-items:center;gap:10px}
+    .scan-tools.show{display:flex}
+    .scan-tool{padding:9px 12px;border-radius:10px;border:1.5px solid var(--border);background:white;font-family:'Kodchasan',sans-serif;font-size:0.82rem;font-weight:600;color:var(--ink);cursor:pointer;display:none;align-items:center;gap:6px;white-space:nowrap}
+    .scan-tool.on{background:#FEF3C7;border-color:#F59E0B;color:#92400E}
+    .scan-zoom{flex:1;display:none;align-items:center;gap:8px;color:var(--ink-muted);font-size:0.85rem}
+    .scan-zoom input{flex:1;accent-color:var(--blue)}
+    .scan-hint{font-size:0.78rem;color:var(--ink-muted);text-align:center;line-height:1.6}
+    .scan-manual{border:1.5px dashed var(--blue);background:var(--blue-soft);border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
+    .scan-manual-label{color:var(--blue);font-size:0.88rem;font-weight:700;display:flex;align-items:center;gap:8px}
+    .scan-manual-row{display:flex;gap:8px}
+    .scan-manual-row input{flex:1;min-width:0;padding:11px 12px;border-radius:10px;border:1.5px solid var(--border);background:white;font-family:'Kodchasan',sans-serif;font-size:16px;color:var(--ink);outline:none}
+    .scan-manual-row input:focus{border-color:var(--blue)}
+    .scan-manual-ok{padding:0 14px;border-radius:10px;border:none;background:var(--blue);color:white;font-family:'Kodchasan',sans-serif;font-size:0.9rem;font-weight:700;cursor:pointer;display:flex;align-items:center;gap:6px;white-space:nowrap}
+    .scan-cancel{width:100%;padding:14px;border-radius:12px;border:none;background:linear-gradient(135deg,#E53E3E,#C0392B);color:white;font-family:'Kodchasan',sans-serif;font-size:1rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
     .card{background:var(--white);border-radius:16px;border:1px solid var(--border);overflow:hidden;margin-bottom:14px;box-shadow:0 2px 8px rgba(26,60,120,0.06)}
     .card-header{display:flex;align-items:center;gap:12px;padding:13px 16px;background:var(--blue-soft);border-bottom:1px solid var(--border)}
     .card-header.warn-header{background:var(--warn-bg);border-bottom-color:var(--warn-border)}
@@ -162,7 +245,7 @@
     .check-pill.on .check-dot::after{content:'';display:block;width:5px;height:9px;border:2px solid white;border-top:none;border-left:none;transform:rotate(45deg) translate(-1px,-1px)}
     .check-text{font-size:0.95rem;font-weight:600;color:var(--ink-mid);font-family:'Kodchasan',sans-serif}
     .check-pill.on .check-text{color:var(--blue-dark)}
-    .btn-submit{width:100%;padding:18px;background:linear-gradient(135deg,#1A73E8,#1557B0);color:white;border:none;border-radius:14px;font-family:'Kodchasan',sans-serif;font-size:1.15rem;font-weight:700;cursor:pointer;display:none;align-items:center;justify-content:center;gap:9px;margin-top:18px;box-shadow:0 4px 14px rgba(26,115,232,0.35);transition:opacity 0.15s}
+    .btn-submit{width:100%;padding:18px;background:linear-gradient(135deg,#1A73E8,#1557B0);color:white;border:none;border-radius:14px;font-family:'Kodchasan',sans-serif;font-size:1.15rem;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:18px;box-shadow:0 4px 14px rgba(26,115,232,0.35);transition:opacity 0.15s}
     .btn-submit:active{opacity:0.8}
     .btn-submit.stop-mode{background:linear-gradient(135deg,#E53E3E,#C0392B);box-shadow:0 4px 14px rgba(192,57,43,0.3)}
     .input-err{border-color:var(--danger)!important;background:var(--danger-bg)!important;box-shadow:0 0 0 3px rgba(192,57,43,0.12)!important}
@@ -384,7 +467,7 @@
     .break-stat-val{font-size:0.78rem;font-weight:600;color:var(--danger)}
     .break-stat-label{font-size:0.65rem;color:var(--ink-muted);margin-top:2px}
 
-    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:white;padding:13px 28px;border-radius:30px;font-size:1rem;font-weight:600;font-family:'Kodchasan',sans-serif;opacity:0;pointer-events:none;transition:all 0.28s cubic-bezier(0.4,0,0.2,1);white-space:nowrap;z-index:300;box-shadow:0 4px 16px rgba(0,0,0,0.2)}
+    .toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%) translateY(16px);background:var(--ink);color:white;padding:13px 28px;border-radius:30px;font-size:1rem;font-weight:600;font-family:'Kodchasan',sans-serif;opacity:0;pointer-events:none;transition:all 0.28s cubic-bezier(0.4,0,0.2,1);white-space:normal;max-width:calc(100vw - 32px);width:max-content;text-align:center;z-index:700;box-shadow:0 4px 16px rgba(0,0,0,0.2)}
     .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
     .toast.ok{background:var(--success)}
     .toast.err{background:var(--danger)}
@@ -407,6 +490,7 @@
       </div>
       <div class="login-title">ระบบสาวไหม</div>
       <div class="login-sub">Silk Production Management<br>กรุณาเข้าสู่ระบบเพื่อดำเนินการ</div>
+      <div class="login-version" id="appVersion"></div>
     </div>
     <!-- Form Card -->
     <div class="login-body">
@@ -441,8 +525,33 @@
       <button class="logout-btn" onclick="doLogout()"><i class="fa-solid fa-arrow-right-from-bracket"></i></button>
     </div>
   </div>
-  <div class="qr-container" id="readerProd"></div>
-  <div class="qr-container" id="readerHours"></div>
+  <!-- QR SCAN MODAL -->
+  <div class="scan-overlay" id="scanOverlay" onclick="if(event.target===this)cancelScan()">
+    <div class="scan-card">
+      <div class="scan-head">
+        <div class="scan-title"><i class="fa-solid fa-qrcode"></i><span id="scanTitle">สแกน QR</span></div>
+        <button class="scan-x" onclick="cancelScan()" aria-label="ปิด"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="scan-view">
+        <div id="qrReader"></div>
+        <div class="scan-frame" id="scanFrame"></div>
+        <div class="scan-status" id="scanStatus">กำลังเปิดกล้อง...</div>
+      </div>
+      <div class="scan-tools" id="scanTools">
+        <button class="scan-tool" id="scanTorchBtn" onclick="toggleTorch()"><i class="fa-solid fa-lightbulb"></i> ไฟฉาย</button>
+        <div class="scan-zoom" id="scanZoomWrap"><i class="fa-solid fa-magnifying-glass-minus"></i><input type="range" id="scanZoom" oninput="setScanZoom(this.value)"><i class="fa-solid fa-magnifying-glass-plus"></i></div>
+      </div>
+      <div class="scan-hint">ถือห่างจาก QR ประมาณ 15–30 ซม. ให้ QR อยู่ในกรอบ และมีแสงเพียงพอ<br>ถ้ากล้องไม่โฟกัส ให้ถอยออกแล้วเลื่อนซูมเข้า</div>
+      <div class="scan-manual">
+        <div class="scan-manual-label"><i class="fa-solid fa-keyboard"></i> สแกนไม่ติด? กรอกรหัสแทน</div>
+        <div class="scan-manual-row">
+          <input type="text" id="scanManualInput" placeholder="พิมพ์รหัส" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="done" onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualCode()}">
+          <button type="button" class="scan-manual-ok" onclick="submitManualCode()"><i class="fa-solid fa-check"></i> ยืนยัน</button>
+        </div>
+      </div>
+      <button class="scan-cancel" onclick="cancelScan()"><i class="fa-solid fa-xmark"></i> ยกเลิกการสแกน</button>
+    </div>
+  </div>
 
   <!-- Production Tab -->
   <div class="tab-page active" id="tabProduction">
@@ -464,13 +573,22 @@
         </div>
       </div>
     </div>
+    <div class="card" id="startModule">
+      <div class="card-header"><div class="step-badge">3</div><span class="card-header-text">ข้อมูลการเริ่มผลิต</span></div>
+      <div class="card-body">
+        <div class="input-row">
+          <div class="ig"><label class="field-label">จำนวนรอบ</label><input type="text" inputmode="numeric" id="startRounds" placeholder="0" oninput="fmtNum('startRounds')"></div>
+          <div class="ig"><label class="field-label">จำนวนอัก</label><input type="text" inputmode="numeric" id="startAuk" placeholder="0" oninput="fmtNum('startAuk')"></div>
+        </div>
+      </div>
+    </div>
     <div class="card" id="stopModule" style="display:none">
       <div class="card-header"><div class="step-badge">3</div><span class="card-header-text">ข้อมูลการหยุดผลิต</span></div>
       <div class="card-body">
         <div class="input-row"><div class="ig"><label class="field-label">เวลาเปลี่ยนอัก (นาที)</label><input type="number" id="changeTime" placeholder="0" min="0" oninput="clearErr('changeTime')"></div></div>
         <div class="input-row">
-          <div class="ig"><label class="field-label">จำนวนรอบ</label><input type="number" id="rounds" placeholder="0" min="0" oninput="clearErr('rounds')"></div>
-          <div class="ig"><label class="field-label">จำนวนอัก</label><input type="number" id="totalAuk" placeholder="0" min="0" oninput="clearErr('totalAuk')"></div>
+          <div class="ig"><label class="field-label">จำนวนรอบ</label><input type="text" inputmode="numeric" id="rounds" placeholder="0" oninput="fmtNum('rounds')"></div>
+          <div class="ig"><label class="field-label">จำนวนอัก</label><input type="text" inputmode="numeric" id="totalAuk" placeholder="0" oninput="fmtNum('totalAuk')"></div>
         </div>
 
         <div class="section-label">สถานะรังและน้ำ</div>
@@ -868,15 +986,104 @@
     </div>
   </div>
 
+  <!-- เครื่องหยุด -->
+  <div class="tab-page" id="tabDown">
+    <div class="wh-header-card" style="background:linear-gradient(135deg,#E53E3E,#C0392B);box-shadow:0 4px 16px rgba(192,57,43,0.25)">
+      <div class="wh-header-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      <div><div class="wh-header-title">บันทึกเครื่องหยุด</div><div class="wh-header-sub" id="downLeaderName">—</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header down-header"><div class="step-badge down" id="downS1">1</div><span class="card-header-text">ใบสั่งผลิต</span></div>
+      <div class="card-body">
+        <button class="btn-scan down-scan" onclick="startScan('downOrder','down')"><i class="fa-solid fa-qrcode"></i> สแกน QR ใบสั่งผลิต</button>
+        <div class="field-val" id="downOrderDisplay">ยังไม่ได้ระบุ</div>
+        <div class="down-info" id="downOrderInfo"><div class="down-info-head"><i class="fa-solid fa-circle-check"></i> พบใบสั่งผลิต</div><div class="down-info-grid" id="downOrderGrid"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header down-header"><div class="step-badge down" id="downS2">2</div><span class="card-header-text">สาเหตุที่หยุด</span><span style="font-size:0.75rem;color:var(--danger);font-weight:600" id="downCauseCount"></span></div>
+      <div class="card-body"><div class="cause-hint"><i class="fa-regular fa-square-check"></i> ติ๊กเลือกได้มากกว่า 1 ข้อ</div><div id="downCauseArea"></div></div>
+    </div>
+    <div class="card">
+      <div class="card-header down-header"><div class="step-badge down" id="downS3">3</div><span class="card-header-text">เวลาที่หยุด</span><span style="font-size:0.75rem;color:var(--danger);font-weight:600" id="downMinTotal"></span></div>
+      <div class="card-body">
+        <div class="cause-hint"><i class="fa-regular fa-clock"></i> เครื่องหยุดนานเท่าไหร่ — เลือกชั่วโมงหรือนาทีช่องเดียวก็ได้ (ระบบบันทึกเป็นนาที)</div>
+        <div class="time-row" id="downTimeRow">
+          <div class="tcol"><label for="downHour">ชั่วโมง</label><select id="downHour" onchange="downTimeChanged()"></select></div>
+          <div class="tsep">:</div>
+          <div class="tcol"><label for="downMin">นาที</label><select id="downMin" onchange="downTimeChanged()"></select></div>
+        </div>
+      </div>
+    </div>
+    <button class="btn-submit stop-mode" id="downSubmitBtn" onclick="saveDowntimeData()"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล</button>
+  </div>
+
+  <!-- ป๊อปอัพ: ตรวจสอบ/คัดลอกรายงานเครื่องหยุด ก่อนบันทึก -->
+  <div class="dr-overlay" id="downReportOverlay">
+    <div class="dr-card">
+      <div class="dr-title"><i class="fa-solid fa-clipboard-list"></i> รายงานเครื่องหยุด</div>
+      <div class="dr-sub">ตรวจสอบข้อมูล แล้วกดคัดลอกเพื่อส่งรายงานหัวหน้า</div>
+      <textarea class="dr-text" id="downReportText" readonly></textarea>
+      <button type="button" class="dr-btn dr-copy" id="downCopyBtn" onclick="copyDownReport()"><i class="fa-regular fa-copy"></i> คัดลอกข้อความ</button>
+      <button type="button" class="dr-btn dr-save" id="downConfirmBtn" onclick="confirmDowntimeSave()"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล</button>
+      <button type="button" class="dr-btn dr-back" onclick="closeDownReport()"><i class="fa-solid fa-pen"></i> กลับไปแก้ไข</button>
+    </div>
+  </div>
+
+  <!-- เปลี่ยนรอบ (ความเร็วรอบ) -->
+  <div class="tab-page" id="tabRound">
+    <div class="wh-header-card" style="background:linear-gradient(135deg,#1A73E8,#1557B0);box-shadow:0 4px 16px rgba(26,115,232,0.25)">
+      <div class="wh-header-icon"><i class="fa-solid fa-arrows-rotate"></i></div>
+      <div><div class="wh-header-title">บันทึกเปลี่ยนรอบ</div><div class="wh-header-sub" id="roundLeaderName">—</div></div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="step-badge" id="roundS1">1</div><span class="card-header-text">ใบสั่งผลิต</span></div>
+      <div class="card-body">
+        <button class="btn-scan" onclick="startScan('roundOrder','round')"><i class="fa-solid fa-qrcode"></i> สแกน QR ใบสั่งผลิต</button>
+        <div class="field-val" id="roundOrderDisplay">ยังไม่ได้ระบุ</div>
+        <div class="round-info" id="roundOrderInfo"><div class="round-info-head"><i class="fa-solid fa-circle-check"></i> พบใบสั่งผลิต</div><div class="down-info-grid" id="roundOrderGrid"></div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="step-badge" id="roundS2">2</div><span class="card-header-text">เวลาที่เปลี่ยนความเร็วรอบ</span></div>
+      <div class="card-body">
+        <div class="cause-hint"><i class="fa-regular fa-clock"></i> ตั้งเป็นเวลาปัจจุบันให้แล้ว แก้ได้ถ้าไม่ตรง</div>
+        <div class="time-row round-time" id="roundTimeRow">
+          <div class="tcol"><label for="roundHour">ชั่วโมง</label><select id="roundHour" onchange="roundTimeChanged()"></select></div>
+          <div class="tsep">:</div>
+          <div class="tcol"><label for="roundMin">นาที</label><select id="roundMin" onchange="roundTimeChanged()"></select></div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="step-badge" id="roundS3">3</div><span class="card-header-text">ความเร็วรอบ</span></div>
+      <div class="card-body">
+        <input type="text" class="rpm-input" id="roundRpm" inputmode="decimal" autocomplete="off" placeholder="เช่น 120 หรือ 120.5" oninput="roundRpmChanged()">
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="step-badge" id="roundS4">4</div><span class="card-header-text">หมายเหตุ</span><span style="font-size:0.75rem;color:var(--ink-muted);font-weight:500">(ถ้ามี)</span></div>
+      <div class="card-body"><textarea class="note-input" id="roundNote" rows="2" placeholder="พิมพ์หมายเหตุ (ไม่บังคับ)"></textarea></div>
+    </div>
+    <button class="btn-submit" id="roundSubmitBtn" onclick="saveRoundData()"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล</button>
+  </div>
+
+  <div class="more-backdrop" id="moreBackdrop" onclick="closeMoreMenu()"></div>
+  <div class="more-menu" id="moreMenu">
+    <button class="more-item" id="moreReport" onclick="showTab('report')"><i class="fa-solid fa-chart-bar"></i>รายงาน</button>
+    <button class="more-item" id="moreHistory" onclick="showTab('history')"><i class="fa-solid fa-clock-rotate-left"></i>ประวัติ</button>
+  </div>
+
   <nav class="nav-bar">
     <button class="nav-tab active" id="navStart" onclick="confirmSwitch('start')"><i class="fa-solid fa-circle-play"></i>เริ่มผลิต</button>
     <button class="nav-tab" id="navStop" onclick="confirmSwitch('stop')"><i class="fa-solid fa-circle-stop"></i>หยุดผลิต</button>
+    <button class="nav-tab" id="navDown" onclick="showTab('down')"><i class="fa-solid fa-triangle-exclamation"></i>เครื่องหยุด</button>
+    <button class="nav-tab" id="navRound" onclick="showTab('round')"><i class="fa-solid fa-arrows-rotate"></i>เปลี่ยนรอบ</button>
     <button class="nav-tab" id="navHours" onclick="confirmSwitch('hours')"><i class="fa-solid fa-clock"></i>ชั่วโมงงาน</button>
-    <button class="nav-tab" id="navReport" onclick="showTab('report')"><i class="fa-solid fa-chart-bar"></i>รายงาน</button>
-    <button class="nav-tab" id="navHistory" onclick="showTab('history')"><i class="fa-solid fa-clock-rotate-left"></i>ประวัติ</button>
     <button class="nav-tab" id="navEnv" onclick="showTab('env')" style="display:none"><i class="fa-solid fa-temperature-half"></i>อุณหภูมิ</button>
     <button class="nav-tab" id="navDash" onclick="showTab('dash')" style="display:none"><i class="fa-solid fa-gauge-high"></i>Dashboard</button>
     <button class="nav-tab" id="navBreak" onclick="showTab('break')" style="display:none"><i class="fa-solid fa-scissors"></i>เบรคไหม</button>
+    <button class="nav-tab" id="navMore" onclick="toggleMoreMenu()"><i class="fa-solid fa-ellipsis"></i>อื่นๆ</button>
   </nav>
 </div>
 
@@ -889,6 +1096,18 @@
 //  CONFIG
 // ══════════════════════════════════════════════
 var GAS_URL = 'https://script.google.com/macros/s/AKfycbwsUb-CV0MF6TMdaxMYUVqp3NREUtUy7jbx6i2j14GavDDyg4iXoUWQWfElfOv2AWQ6Mw/exec';
+
+// ดึง version จาก code.js ผ่าน API
+(function loadAppVersion(){
+  fetch(GAS_URL, {method:'GET'})
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(res.version){
+        document.getElementById('appVersion').textContent = 'v' + res.version;
+      }
+    })
+    .catch(function(){});
+})();
 
 // ══════════════════════════════════════════════
 //  API — ใช้ GET ทุก request (ไม่มีปัญหา CORS Safari)
@@ -1938,7 +2157,9 @@ function setFV(id,val,filled){var el=document.getElementById(id);if(!el)return;e
 // VALIDATION
 function setErr(id,msg){var el=document.getElementById(id);if(!el)return;el.classList.add('input-err');var o=el.parentNode.querySelector('.field-err-msg');if(o)o.remove();if(msg){var d=document.createElement('div');d.className='field-err-msg';d.innerHTML='<i class="fa-solid fa-circle-exclamation"></i>'+msg;el.parentNode.insertBefore(d,el.nextSibling)}}
 function clearErr(id){var el=document.getElementById(id);if(!el)return;el.classList.remove('input-err');var o=el.parentNode.querySelector('.field-err-msg');if(o)o.remove()}
-function clearAllErr(){['changeTime','rounds','totalAuk'].forEach(clearErr);var cg=document.querySelector('.check-grid');if(cg)cg.classList.remove('check-grid-err');var pb=document.getElementById('photoBtnEl');if(pb)pb.classList.remove('photo-btn-err');document.querySelectorAll('.field-err-msg').forEach(function(e){e.remove()})}
+function clearAllErr(){['changeTime','rounds','totalAuk','startRounds','startAuk'].forEach(clearErr);var cg=document.querySelector('.check-grid');if(cg)cg.classList.remove('check-grid-err');var pb=document.getElementById('photoBtnEl');if(pb)pb.classList.remove('photo-btn-err');document.querySelectorAll('.field-err-msg').forEach(function(e){e.remove()})}
+function fmtNum(id){var el=document.getElementById(id);if(!el)return;var raw=el.value.replace(/,/g,'').replace(/[^0-9]/g,'');el.value=raw===''?'':parseInt(raw,10).toLocaleString('en-US');clearErr(id)}
+function rawNum(id){var el=document.getElementById(id);if(!el)return'';return el.value.replace(/,/g,'')}
 
 // LOGIN
 function doLogin(){
@@ -1960,6 +2181,8 @@ function doLogin(){
         // ซ่อน tab การผลิตและชั่วโมงงาน ผู้คุมงานดูได้อย่างเดียว
         document.getElementById('navStart').style.display='none';
         document.getElementById('navStop').style.display='none';
+        document.getElementById('navDown').style.display='none';
+        document.getElementById('navRound').style.display='none';
         document.getElementById('navHours').style.display='none';
         document.getElementById('navEnv').style.display='flex';
         document.getElementById('navDash').style.display='flex';
@@ -1969,6 +2192,8 @@ function doLogin(){
       } else {
         document.getElementById('navStart').style.display='';
         document.getElementById('navStop').style.display='';
+        document.getElementById('navDown').style.display='';
+        document.getElementById('navRound').style.display='';
         document.getElementById('navHours').style.display='';
         loadTeamMembers();showScreen('mainScreen');
       }
@@ -1976,28 +2201,52 @@ function doLogin(){
   },function(e){hideLoading();btn.disabled=false;btn.textContent='เข้าสู่ระบบ';showLoginErr('เกิดข้อผิดพลาด: '+e)});
 }
 function showLoginErr(msg){document.getElementById('loginErrMsg').textContent=msg;document.getElementById('loginErr').style.display='flex'}
-function doLogout(){leaderCode='';leaderName='';userRole='';teamMembers=[];extraMembers=[];var ne=document.getElementById('navEnv');if(ne)ne.style.display='none';var nd=document.getElementById('navDash');if(nd)nd.style.display='none';var nb=document.getElementById('navBreak');if(nb)nb.style.display='none';resetProductionUI();resetHoursUI();showScreen('loginScreen')}
+function doLogout(){closeMoreMenu();closeDownReport();downPending=null;resetDownUI();resetRoundUI();leaderCode='';leaderName='';userRole='';teamMembers=[];extraMembers=[];var ne=document.getElementById('navEnv');if(ne)ne.style.display='none';var nd=document.getElementById('navDash');if(nd)nd.style.display='none';var nb=document.getElementById('navBreak');if(nb)nb.style.display='none';resetProductionUI();resetHoursUI();showScreen('loginScreen')}
 
 // TABS
+// เมนู "อื่นๆ" (รายงาน / ประวัติ)
+function toggleMoreMenu(){
+  var m=document.getElementById('moreMenu');
+  if(m.classList.contains('show'))closeMoreMenu();
+  else{m.classList.add('show');document.getElementById('moreBackdrop').classList.add('show')}
+}
+function closeMoreMenu(){
+  document.getElementById('moreMenu').classList.remove('show');
+  document.getElementById('moreBackdrop').classList.remove('show');
+}
 function showTab(tab){
+  closeMoreMenu();
   document.querySelectorAll('.tab-page').forEach(function(p){p.classList.remove('active')});
-  ['navStart','navStop','navHours','navReport','navHistory','navEnv','navDash','navBreak'].forEach(function(id){
+  ['navStart','navStop','navDown','navRound','navHours','navEnv','navDash','navBreak','navMore'].forEach(function(id){
     var el=document.getElementById(id); if(el) el.className='nav-tab';
   });
-  killScan('prod');killScan('hours');
-  if(tab==='production'){
+  ['moreReport','moreHistory'].forEach(function(id){document.getElementById(id).className='more-item'});
+  if(tab==='report'||tab==='history'){
+    document.getElementById('navMore').className='nav-tab active';
+    document.getElementById(tab==='report'?'moreReport':'moreHistory').className='more-item active';
+  }
+  killScan('prod');killScan('hours');killScan('down');killScan('round');
+  if(tab==='down'){
+    document.getElementById('tabDown').classList.add('active');
+    document.getElementById('navDown').className='nav-tab active stop-active';
+    document.getElementById('downLeaderName').textContent='หัวหน้าทีม: '+leaderName;
+    buildDownUI();
+  } else if(tab==='round'){
+    document.getElementById('tabRound').classList.add('active');
+    document.getElementById('navRound').className='nav-tab active';
+    document.getElementById('roundLeaderName').textContent='หัวหน้าทีม: '+leaderName;
+    buildRoundUI();
+  } else if(tab==='production'){
     document.getElementById('tabProduction').classList.add('active');
     if(prodMode==='start')document.getElementById('navStart').className='nav-tab active';
     else document.getElementById('navStop').className='nav-tab active stop-active';
   } else if(tab==='report'){
     document.getElementById('tabReport').classList.add('active');
-    document.getElementById('navReport').className='nav-tab active report-active';
     document.getElementById('reportLeaderName').textContent='หัวหน้าทีม: '+leaderName;
     if(!document.getElementById('reportDate').value)document.getElementById('reportDate').value=todayISO();
     populateTeamFilter();
   } else if(tab==='history'){
     document.getElementById('tabHistory').classList.add('active');
-    document.getElementById('navHistory').className='nav-tab active';
     document.getElementById('histLeaderName').textContent='หัวหน้า: '+leaderName;
     loadHistory();
   } else if(tab==='break'){
@@ -2037,6 +2286,8 @@ function showTab(tab){
 // ── Confirm before switching when data entered ──
 var _confirmCb=null;
 function confirmSwitch(target){
+  // กลับมาหน้าผลิตโหมดเดิมจากเมนูอื่น → แสดงข้อมูลที่กรอกค้างไว้ ไม่ล้าง
+  if((target==='start'||target==='stop')&&target===prodMode&&!document.getElementById('tabProduction').classList.contains('active')){showTab('production');return}
   var hasData=(machineVal||orderVal||currentPlan);
   if(hasData && (target==='start'||target==='stop') && (target!==prodMode||document.getElementById('tabHours').classList.contains('active'))){
     showConfirm('ออกจากหน้านี้?','ข้อมูลที่กรอกไว้จะหายไป ยืนยันหรือไม่?',function(){
@@ -2093,14 +2344,14 @@ function loadHistory(){
 }
 
 // PRODUCTION
-function setMode(m){prodMode=m;var s=m==='stop';document.getElementById('modePill').textContent=s?'หยุดผลิต':'เริ่มผลิต';document.getElementById('stopModule').style.display=s?'block':'none';document.getElementById('submitBtn').className='btn-submit'+(s?' stop-mode':'');resetProductionUI();showTab('production')}
+function setMode(m){prodMode=m;var s=m==='stop';document.getElementById('modePill').textContent=s?'หยุดผลิต':'เริ่มผลิต';document.getElementById('stopModule').style.display=s?'block':'none';document.getElementById('startModule').style.display=s?'none':'block';document.getElementById('submitBtn').className='btn-submit'+(s?' stop-mode':'');resetProductionUI();showTab('production')}
 function resetProductionUI(){
   currentPlan=null;machineVal='';orderVal='';
   setFV('machineDisplay','ยังไม่ได้ระบุ',false);setFV('orderDisplay','ยังไม่ได้ระบุ',false);
-  document.getElementById('infoBox').style.display='none';document.getElementById('submitBtn').style.display='none';
+  document.getElementById('infoBox').style.display='none';document.getElementById('submitBtn').style.display='flex';
   document.getElementById('s1').classList.remove('done');document.getElementById('s2').classList.remove('done');
   document.querySelectorAll('.check-pill').forEach(function(p){p.classList.remove('on');p.querySelector('input').checked=false});
-  ['changeTime','rounds','totalAuk'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});
+  ['changeTime','rounds','totalAuk','startRounds','startAuk'].forEach(function(id){var el=document.getElementById(id);if(el)el.value=''});
   clearAllErr();killScan('prod');
 }
 function resetHoursUI(){
@@ -2119,24 +2370,431 @@ function togglePill(el){
 
 
 
-// QR SCANNER
-function killScan(ctx){
-  if(ctx==='prod'||!ctx){if(scannerProd){scannerProd.stop().catch(function(){});scannerProd=null}document.getElementById('readerProd').style.display='none'}
-  if(ctx==='hours'||!ctx){if(scannerHours){scannerHours.stop().catch(function(){});scannerHours=null}document.getElementById('readerHours').style.display='none'}
+// QR SCANNER (หน้าต่างสแกนเต็มจอ + ยกเลิกได้ + ไฟฉาย/ซูม + กรอกรหัสแทน)
+var scanner=null, scanCtx=null, scanTarget=null, scanDone=false, scanTorchOn=false, scanCaps=null;
+var SCAN_TITLES={machine:'สแกน QR เครื่องจักร',order:'สแกน QR ใบสั่งผลิต',whOrder:'สแกน QR ใบสั่งผลิต',downOrder:'สแกน QR ใบสั่งผลิต',roundOrder:'สแกน QR ใบสั่งผลิต'};
+function qrLibConfig(){
+  var cfg={verbose:false,experimentalFeatures:{useBarCodeDetectorIfSupported:true}};
+  if(window.Html5QrcodeSupportedFormats)cfg.formatsToSupport=[Html5QrcodeSupportedFormats.QR_CODE];
+  return cfg;
 }
+function qrScanConfig(withConstraints){
+  // ไม่ใช้ qrbox ของไลบรารี (กรอบของไลบรารีคำนวณครั้งเดียว ทำให้เบี้ยวเมื่อภาพกล้องเปลี่ยนขนาด) — สแกนทั้งภาพ และวาดกรอบเล็งเอง
+  var cfg={fps:10,disableFlip:false};
+  if(withConstraints){
+    // ขอความละเอียดสูง + โฟกัสอัตโนมัติ (ช่วยโทรศัพท์ที่อ่านยาก)
+    cfg.videoConstraints={facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080},advanced:[{focusMode:'continuous'}]};
+  }
+  return cfg;
+}
+function setScanStatus(msg,isErr){var el=document.getElementById('scanStatus');el.textContent=msg;el.className='scan-status'+(isErr?' err':'')}
+function safeStopScanner(sc){
+  if(!sc)return;
+  try{sc.stop().then(function(){try{sc.clear()}catch(e){}}).catch(function(){try{sc.clear()}catch(e){}})}
+  catch(e){try{sc.clear()}catch(e2){}}
+}
+var scanRO=null;
+function layoutScanFrame(){
+  var f=document.getElementById('scanFrame');
+  var v=document.querySelector('#qrReader video');
+  if(!f)return;
+  if(!v||!v.clientWidth||!v.clientHeight){f.classList.remove('show');return}
+  var vr=v.getBoundingClientRect(),pr=f.parentNode.getBoundingClientRect();
+  var size=Math.round(Math.min(vr.width,vr.height)*0.7);
+  f.style.width=size+'px';f.style.height=size+'px';
+  f.style.left=Math.round(vr.left-pr.left+(vr.width-size)/2)+'px';
+  f.style.top=Math.round(vr.top-pr.top+(vr.height-size)/2)+'px';
+  f.classList.add('show');
+  // ภาพกล้องเปลี่ยนขนาด (หมุนจอ/ซูม) → ให้ไลบรารีสแกนทั้งภาพตามขนาดใหม่
+  var sc=scanner;
+  try{if(sc&&sc.qrRegion&&sc.context){var w=v.clientWidth,h=v.clientHeight;if(sc.qrRegion.width!==w||sc.qrRegion.height!==h){sc.qrRegion={x:0,y:0,width:w,height:h};sc.context.canvas.width=w;sc.context.canvas.height=h}}}catch(e){}
+}
+function watchScanFrame(){
+  var v=document.querySelector('#qrReader video');
+  if(scanRO){scanRO.disconnect();scanRO=null}
+  if(v){v.addEventListener('resize',layoutScanFrame);v.addEventListener('loadedmetadata',layoutScanFrame)}
+  if(window.ResizeObserver){scanRO=new ResizeObserver(function(){layoutScanFrame()});if(v)scanRO.observe(v);scanRO.observe(document.getElementById('scanFrame').parentNode)}
+  layoutScanFrame();setTimeout(layoutScanFrame,300);setTimeout(layoutScanFrame,1000);
+}
+window.addEventListener('resize',function(){if(scanner)layoutScanFrame()});
+function closeScanUI(){
+  var sc=scanner;scanner=null;scanCaps=null;scanTorchOn=false;
+  if(scanRO){scanRO.disconnect();scanRO=null}
+  document.getElementById('scanFrame').classList.remove('show');
+  safeStopScanner(sc);
+  document.getElementById('scanOverlay').classList.remove('show');
+  document.getElementById('scanTools').classList.remove('show');
+}
+function killScan(ctx){if(!ctx||ctx===scanCtx||!scanner)closeScanUI()}
+function cancelScan(){closeScanUI();scanCtx=null;scanTarget=null}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&document.getElementById('scanOverlay').classList.contains('show'))cancelScan()});
+
 function startScan(target,ctx){
-  killScan('prod');killScan('hours');
-  var rid=ctx==='hours'?'readerHours':'readerProd';
-  document.getElementById(rid).style.display='block';
-  var sc=new Html5Qrcode(rid);
-  if(ctx==='hours')scannerHours=sc;else scannerProd=sc;
-  sc.start({facingMode:'environment'},{fps:15,qrbox:{width:230,height:230}},function(msg){
-    sc.stop().catch(function(){});if(ctx==='hours')scannerHours=null;else scannerProd=null;
-    document.getElementById(rid).style.display='none';
-    if(target==='machine'){machineVal=msg;setFV('machineDisplay',msg,true);document.getElementById('s1').classList.add('done');if(machineVal&&orderVal)fetchPlanData()}
-    else if(target==='order'){orderVal=msg;setFV('orderDisplay',msg,true);if(machineVal&&orderVal)fetchPlanData()}
-    else if(target==='whOrder'){whOrderId=msg;setFV('whOrderDisplay',msg,true);fetchWhOrderData(msg)}
-  }).catch(function(e){toast('กล้องมีปัญหา: '+e,'err')});
+  closeScanUI();
+  scanTarget=target;scanCtx=ctx;scanDone=false;
+  document.getElementById('scanTitle').textContent=SCAN_TITLES[target]||'สแกน QR';
+  var mi=document.getElementById('scanManualInput');mi.value='';mi.placeholder=SCAN_PLACEHOLDERS[target]||'พิมพ์รหัส';
+  if(typeof Html5Qrcode==='undefined'){
+    // โหลดตัวสแกนไม่ได้ → ยังกรอกรหัสเองได้
+    document.getElementById('scanOverlay').classList.add('show');
+    setScanStatus('โหลดตัวสแกนไม่สำเร็จ — กรอกรหัสด้านล่างแทนได้',true);
+    return;
+  }
+  document.getElementById('scanTorchBtn').style.display='none';
+  document.getElementById('scanTorchBtn').classList.remove('on');
+  document.getElementById('scanZoomWrap').style.display='none';
+  setScanStatus('กำลังเปิดกล้อง...');
+  document.getElementById('scanOverlay').classList.add('show');
+  var sc=new Html5Qrcode('qrReader',qrLibConfig());
+  scanner=sc;
+  var onOk=function(){if(scanner!==sc){safeStopScanner(sc);return}setScanStatus('เล็ง QR ให้อยู่ในกรอบ');watchScanFrame();setupScanTools(sc)};
+  sc.start({facingMode:'environment'},qrScanConfig(true),onScanSuccess,function(){}).then(onOk).catch(function(err){
+    if(scanner!==sc)return;
+    // fallback: เลือกกล้องเอง (คอมพิวเตอร์ / เครื่องที่ไม่รองรับค่าที่ขอ)
+    Html5Qrcode.getCameras().then(function(cams){
+      if(scanner!==sc)return;
+      if(!cams||!cams.length)throw 'ไม่พบกล้อง';
+      var cam=cams.filter(function(c){return /back|rear|environment|หลัง/i.test(c.label||'')}).pop()||cams[cams.length-1];
+      return sc.start(cam.id,qrScanConfig(false),onScanSuccess,function(){}).then(onOk);
+    }).catch(function(e2){
+      if(scanner!==sc)return;
+      var m=String(e2||err||'');
+      if(/NotAllowed|Permission/i.test(m))m='ไม่ได้รับอนุญาตให้ใช้กล้อง กรุณาอนุญาตกล้องในเบราว์เซอร์';
+      else if(/NotFound|ไม่พบกล้อง/i.test(m))m='ไม่พบกล้องในอุปกรณ์นี้';
+      else if(/NotReadable|in use|Could not start/i.test(m))m='กล้องถูกใช้งานโดยโปรแกรมอื่นอยู่';
+      else m='เปิดกล้องไม่ได้';
+      setScanStatus(m+' — กรอกรหัสด้านล่างแทนได้',true);
+    });
+  });
+}
+function setupScanTools(sc){
+  try{
+    if(!sc.getRunningTrackCameraCapabilities)return;
+    scanCaps=sc.getRunningTrackCameraCapabilities();
+    var any=false;
+    var torch=scanCaps.torchFeature();
+    if(torch&&torch.isSupported()){document.getElementById('scanTorchBtn').style.display='flex';any=true}
+    var zoom=scanCaps.zoomFeature();
+    if(zoom&&zoom.isSupported()){
+      var z=document.getElementById('scanZoom');
+      z.min=zoom.min();z.max=zoom.max();z.step=zoom.step()||0.1;
+      var start=Math.min(zoom.max(),Math.max(zoom.min(),1.5)); // ซูมเล็กน้อย ช่วยให้ถือห่างได้และโฟกัสง่ายขึ้น
+      z.value=start;zoom.apply(start).catch(function(){});
+      document.getElementById('scanZoomWrap').style.display='flex';any=true;
+    }
+    if(any)document.getElementById('scanTools').classList.add('show');
+  }catch(e){}
+  try{sc.applyVideoConstraints({advanced:[{focusMode:'continuous'}]}).catch(function(){})}catch(e){}
+}
+function toggleTorch(){
+  if(!scanCaps)return;
+  try{
+    scanTorchOn=!scanTorchOn;
+    scanCaps.torchFeature().apply(scanTorchOn).catch(function(){});
+    document.getElementById('scanTorchBtn').classList.toggle('on',scanTorchOn);
+  }catch(e){}
+}
+function setScanZoom(v){if(!scanCaps)return;try{scanCaps.zoomFeature().apply(Number(v)).catch(function(){})}catch(e){}}
+var SCAN_PLACEHOLDERS={machine:'พิมพ์รหัสเครื่องจักร',order:'พิมพ์รหัสใบสั่งผลิต',whOrder:'พิมพ์รหัสใบสั่งผลิต',downOrder:'พิมพ์รหัสใบสั่งผลิต',roundOrder:'พิมพ์รหัสใบสั่งผลิต'};
+function submitManualCode(){
+  var inp=document.getElementById('scanManualInput');
+  var v=String(inp.value||'').trim();
+  if(!v){toast('กรุณากรอกรหัส','err');inp.focus();return}
+  inp.blur();
+  onScanSuccess(v);
+}
+function onScanSuccess(msg){
+  if(scanDone)return;
+  scanDone=true;
+  var target=scanTarget;msg=String(msg||'').trim();
+  if(navigator.vibrate)try{navigator.vibrate(80)}catch(e){}
+  closeScanUI();scanCtx=null;scanTarget=null;
+  if(!msg||!target)return;
+  if(target==='machine'){machineVal=msg;setFV('machineDisplay',msg,true);document.getElementById('s1').classList.add('done');if(machineVal&&orderVal)fetchPlanData()}
+  else if(target==='order'){orderVal=msg;setFV('orderDisplay',msg,true);if(machineVal&&orderVal)fetchPlanData()}
+  else if(target==='whOrder'){whOrderId=msg;setFV('whOrderDisplay',msg,true);fetchWhOrderData(msg)}
+  else if(target==='downOrder'){downOrderId=msg;setFV('downOrderDisplay',msg,true);fetchDownOrder(msg)}
+  else if(target==='roundOrder'){roundOrderId=msg;setFV('roundOrderDisplay',msg,true);fetchRoundOrder(msg)}
+}
+
+// ══════════════════════════════════════════════
+//  เครื่องหยุด
+// ══════════════════════════════════════════════
+var DOWN_OTHER='อื่นๆ (พิมพ์ระบุเพิ่มเติม)';
+var DOWN_CAUSES=[
+  {g:'เจ็ตเบาตส์เสีย',items:['กระปุกเจ็ตเบาตส์เสีย / เปลี่ยนกระปุก','มอเตอร์ขับเจ็ตเบาตส์เสีย']},
+  {g:'ระบบไฟและหัวเครื่อง',items:['ไฟช็อต / ไฟดับทั้งเครื่อง','หัวเครื่องบน–ล่างเสีย / เครื่องดับเองเปิดไม่ติด','ปั๊มน้ำ / สายไฟเดินกระบะเสีย']},
+  {g:'กระบะและโซ่',items:['กระบะล้ม / ล้อไม่หมุน / รางโค้งติด','ไมโครสวิตช์กระบะเสีย','โซ่ขาด / โซ่หลุด (โซ่กระบะ / โซ่เต่า / โซ่กวาด)','ตัวกวาดรังลอยติด / เสีย']},
+  {g:'ลูกแก้ว / รังดุม / อัก',items:['รังดุมหาย / ขาด / ผิดสี','ลูกแก้วแตก / หาย / เปลี่ยนขนาด','เปลี่ยนอัก / ตัวถ่ายเสีย']},
+  {g:'อื่นๆ',items:['กระเบื้องในอ่างสาวหลุด','วอร์มเครื่อง / เตรียมเครื่องก่อนสาว','รอช่างเข้าตรวจเช็ค / ช่างติดซ่อมเครื่องอื่น',DOWN_OTHER]}
+];
+var downOrderId='', downOrderData=null, downCauses={};
+function escH(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function downPad(n){return (n<10?'0':'')+n}
+function buildDownUI(){
+  var area=document.getElementById('downCauseArea');
+  if(area.childElementCount)return;
+  var h='';
+  DOWN_CAUSES.forEach(function(grp,gi){
+    h+='<div class="cause-group"><div class="cause-group-title">'+(gi+1)+'. '+escH(grp.g)+'</div><div class="cause-list">';
+    grp.items.forEach(function(it,ii){
+      h+='<button type="button" class="cause-opt" role="checkbox" aria-checked="false" id="dc_'+gi+'_'+ii+'" onclick="pickDownCause('+gi+','+ii+')"><span class="cause-dot"></span><span>'+escH(it)+'</span></button>';
+    });
+    h+='</div>';
+    if(grp.items.indexOf(DOWN_OTHER)>=0)h+='<div class="cause-other" id="downOtherWrap"><textarea class="note-input" id="downOtherText" rows="2" placeholder="พิมพ์ระบุสาเหตุเพิ่มเติม" oninput="this.classList.remove(\'input-err\')"></textarea></div>';
+    h+='</div>';
+  });
+  area.innerHTML=h;
+  var o='<option value="">--</option>',i;
+  for(i=0;i<24;i++)o+='<option value="'+downPad(i)+'">'+downPad(i)+'</option>';
+  document.getElementById('downHour').innerHTML=o;
+  o='<option value="">--</option>';
+  for(i=0;i<60;i++)o+='<option value="'+downPad(i)+'">'+downPad(i)+'</option>';
+  document.getElementById('downMin').innerHTML=o;
+}
+// สาเหตุที่หยุด: ติ๊กเลือกได้หลายข้อ (กดซ้ำ = ยกเลิก)
+function pickDownCause(gi,ii){
+  var key=gi+'_'+ii,on=!downCauses[key];
+  if(on)downCauses[key]=true;else delete downCauses[key];
+  var b=document.getElementById('dc_'+key);b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false');
+  document.getElementById('downCauseArea').classList.remove('cause-wrap-err');
+  refreshDownCauseState();
+  if(on&&DOWN_CAUSES[gi].items[ii]===DOWN_OTHER)document.getElementById('downOtherText').focus();
+}
+function selectedDownCauses(){
+  var out=[];
+  DOWN_CAUSES.forEach(function(grp,gi){grp.items.forEach(function(it,ii){if(downCauses[gi+'_'+ii])out.push({gi:gi,ii:ii,group:(gi+1)+'. '+grp.g,item:it})})});
+  return out;
+}
+function refreshDownCauseState(){
+  var sel=selectedDownCauses(),hasOther=sel.some(function(c){return c.item===DOWN_OTHER});
+  document.getElementById('downS2').classList.toggle('done',sel.length>0);
+  document.getElementById('downCauseCount').textContent=sel.length?'เลือก '+sel.length+' ข้อ':'';
+  var ow=document.getElementById('downOtherWrap');if(ow)ow.style.display=hasOther?'block':'none';
+}
+function downTimeChanged(){
+  var hs=document.getElementById('downHour'),ms=document.getElementById('downMin');
+  // กรอกช่องใดช่องหนึ่งก็ได้ (ช่องที่ไม่เลือก = 0)
+  var ok=!!(hs.value||ms.value),mins=ok?downMinutes():0;
+  if(mins>0){hs.classList.remove('input-err');ms.classList.remove('input-err')}
+  document.getElementById('downS3').classList.toggle('done',mins>0);
+  document.getElementById('downMinTotal').textContent=ok?'รวม '+mins+' นาที':'';
+}
+function fetchDownOrder(orderId){
+  showLoading('กำลังค้นหาใบสั่งผลิต...');
+  var fail=function(msg){
+    toast(msg,'err');downOrderId='';downOrderData=null;
+    setFV('downOrderDisplay','ยังไม่ได้ระบุ',false);
+    document.getElementById('downOrderInfo').style.display='none';
+    document.getElementById('downS1').classList.remove('done');
+  };
+  callAPI('getOrderLatest',{orderId:orderId},function(res){
+    hideLoading();
+    if(orderId!==downOrderId)return; // สแกนใบใหม่ไปแล้ว
+    if(res&&res.success){
+      downOrderData=res.data||{};
+      document.getElementById('downS1').classList.add('done');
+      var d=downOrderData;
+      document.getElementById('downOrderGrid').innerHTML=
+        '<div><div class="down-info-label">รหัสใบสั่งผลิต</div><div class="down-info-value">'+escH(orderId)+'</div></div>'+
+        '<div><div class="down-info-label">เครื่องจักร</div><div class="down-info-value">'+escH(d.machine||'-')+'</div></div>'+
+        '<div><div class="down-info-label">เกรด</div><div class="down-info-value">'+escH(d.grade||'-')+'</div></div>'+
+        '<div><div class="down-info-label">ขนาด</div><div class="down-info-value">'+escH(d.size||'-')+'</div></div>';
+      document.getElementById('downOrderInfo').style.display='block';
+    } else fail((res&&res.message)||'ไม่พบรหัสใบสั่งผลิตนี้');
+  },function(e){hideLoading();if(orderId===downOrderId)fail('เกิดข้อผิดพลาด: '+e)});
+}
+function downMinutes(){return (parseInt(document.getElementById('downHour').value,10)||0)*60+(parseInt(document.getElementById('downMin').value,10)||0)}
+// ตัดอักขระที่ใช้เป็นตัวคั่น (, & :) ออกจากข้อความที่พิมพ์เอง
+function downCleanText(t){return String(t||'').replace(/[,&:]/g,' ').replace(/\s+/g,' ').trim()}
+function downFocus(id){var el=document.getElementById(id);if(el)el.scrollIntoView({behavior:'smooth',block:'center'})}
+function saveDowntimeData(){
+  if(!downOrderId||!downOrderData){toast('กรุณาสแกน QR ใบสั่งผลิตก่อน','err');downFocus('downOrderDisplay');return}
+  var sel=selectedDownCauses(),detail='';
+  if(!sel.length){toast('กรุณาติ๊กเลือกสาเหตุที่หยุดอย่างน้อย 1 ข้อ','err');document.getElementById('downCauseArea').classList.add('cause-wrap-err');downFocus('downCauseArea');return}
+  if(sel.some(function(c){return c.item===DOWN_OTHER})){
+    var ot=document.getElementById('downOtherText');detail=ot.value.trim();
+    if(!detail){toast('กรุณาพิมพ์ระบุสาเหตุเพิ่มเติม','err');ot.classList.add('input-err');downFocus('downOtherText');ot.focus();return}
+  }
+  // รูปแบบ: หมวด1:ย่อย1,ย่อย2&หมวด2:ย่อย1  ("อื่นๆ (พิมพ์ระบุ)" → "อื่นๆ (ข้อความที่พิมพ์)")
+  var parts=[];
+  DOWN_CAUSES.forEach(function(grp,gi){
+    var subs=sel.filter(function(c){return c.gi===gi}).map(function(c){return c.item===DOWN_OTHER?'อื่นๆ ('+downCleanText(detail)+')':c.item});
+    if(subs.length)parts.push(grp.g+':'+subs.join(','));
+  });
+  var causeText=parts.join('&');
+  var hs=document.getElementById('downHour'),ms=document.getElementById('downMin');
+  if(!hs.value&&!ms.value){
+    toast('กรุณาเลือกเวลาที่หยุด (ชั่วโมง หรือ นาที อย่างน้อย 1 ช่อง)','err');
+    hs.classList.add('input-err');ms.classList.add('input-err');
+    downFocus('downTimeRow');return;
+  }
+  var minutes=downMinutes(),machine=downOrderData.machine||'';
+  if(minutes<=0){toast('เวลาที่หยุดต้องมากกว่า 0 นาที','err');hs.classList.add('input-err');ms.classList.add('input-err');downFocus('downTimeRow');return}
+  // ข้อความรายงานหัวหน้า (แสดงในป๊อปอัพก่อนบันทึก)
+  var now=new Date(),lines=['รายงานเครื่องหยุด','วันที่: '+downPad(now.getDate())+'/'+downPad(now.getMonth()+1)+'/'+now.getFullYear(),'เครื่องจักร: '+(machine||'-'),'สาเหตุที่หยุด:'];
+  DOWN_CAUSES.forEach(function(grp,gi){
+    var subs=sel.filter(function(c){return c.gi===gi});
+    if(!subs.length)return;
+    lines.push('  '+(gi+1)+'. '+grp.g);
+    subs.forEach(function(c){lines.push('     - '+(c.item===DOWN_OTHER?'อื่นๆ: '+detail:c.item))});
+  });
+  lines.push('เวลาที่หยุด: '+minutes+' นาที');
+  downPending={payload:{orderId:downOrderId,causeText:causeText,minutes:minutes,leaderCode:leaderCode},machine:machine,minutes:minutes,text:lines.join('\n'),copied:false};
+  document.getElementById('downReportText').value=downPending.text;
+  var cb=document.getElementById('downCopyBtn');cb.classList.remove('done');cb.innerHTML='<i class="fa-regular fa-copy"></i> คัดลอกข้อความ';
+  document.getElementById('downConfirmBtn').disabled=false;
+  document.getElementById('downReportOverlay').classList.add('show');
+  var ta=document.getElementById('downReportText');ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px';
+}
+var downPending=null;
+function closeDownReport(){document.getElementById('downReportOverlay').classList.remove('show')}
+// คัดลอกข้อความ: เลือกข้อความแล้ว copy (ใช้ได้แทบทุกเครื่อง) ถ้าไม่ได้ค่อยใช้ Clipboard API
+function downCopyText(text,done){
+  var ta=document.getElementById('downReportText'),ok=false;
+  try{ta.removeAttribute('readonly');ta.focus();ta.select();ta.setSelectionRange(0,text.length);ok=document.execCommand('copy')}catch(e){ok=false}
+  ta.setAttribute('readonly','');
+  if(ok){ta.blur();done(true);return}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    var settled=false,fin=function(r){if(!settled){settled=true;done(r)}};
+    navigator.clipboard.writeText(text).then(function(){fin(true)},function(){fin(false)});
+    setTimeout(function(){fin(false)},1500); // กันกรณีเบราว์เซอร์ไม่ตอบ
+  } else done(false);
+}
+function copyDownReport(){
+  if(!downPending)return;
+  downCopyText(downPending.text,function(ok){
+    var cb=document.getElementById('downCopyBtn');
+    if(ok){downPending.copied=true;cb.classList.add('done');cb.innerHTML='<i class="fa-solid fa-check"></i> คัดลอกแล้ว';toast('คัดลอกแล้ว นำไปวางในแชทได้เลย','ok')}
+    else toast('คัดลอกอัตโนมัติไม่ได้ กดค้างที่ข้อความแล้วเลือก "คัดลอก"','err');
+  });
+}
+function confirmDowntimeSave(){
+  if(!downPending)return;
+  var pend=downPending,cbtn=document.getElementById('downConfirmBtn'),btn=document.getElementById('downSubmitBtn');
+  cbtn.disabled=true;btn.disabled=true;
+  showLoading('กำลังบันทึกข้อมูล...');
+  callAPI('saveDowntime',{payload:pend.payload},function(res){
+    hideLoading();cbtn.disabled=false;btn.disabled=false;
+    if(res&&res.success){
+      closeDownReport();downPending=null;
+      showSuccess('บันทึกสำเร็จ','บันทึกเครื่องหยุด'+(pend.machine?' เครื่อง '+pend.machine:'')+' รวม '+pend.minutes+' นาที เรียบร้อยแล้ว',function(){resetDownUI()});
+    } else toast('บันทึกไม่สำเร็จ: '+((res&&res.message)||'ไม่ทราบสาเหตุ'),'err');
+  },function(e){hideLoading();cbtn.disabled=false;btn.disabled=false;toast('เกิดข้อผิดพลาด: '+e,'err')});
+}
+function resetDownUI(){
+  downOrderId='';downOrderData=null;downCauses={};
+  setFV('downOrderDisplay','ยังไม่ได้ระบุ',false);
+  document.getElementById('downOrderInfo').style.display='none';
+  ['downS1','downS2','downS3'].forEach(function(id){document.getElementById(id).classList.remove('done')});
+  document.querySelectorAll('#downCauseArea .cause-opt').forEach(function(b){b.classList.remove('on');b.setAttribute('aria-checked','false')});
+  document.getElementById('downCauseArea').classList.remove('cause-wrap-err');
+  document.getElementById('downCauseCount').textContent='';
+  document.getElementById('downMinTotal').textContent='';
+  var ow=document.getElementById('downOtherWrap');if(ow)ow.style.display='none';
+  var ot=document.getElementById('downOtherText');if(ot){ot.value='';ot.classList.remove('input-err')}
+  ['downHour','downMin'].forEach(function(id){var el=document.getElementById(id);el.value='';el.classList.remove('input-err')});
+  var tp=document.getElementById('tabDown');if(tp)tp.scrollTop=0;
+}
+
+// ══════════════════════════════════════════════
+//  เปลี่ยนรอบ (ความเร็วรอบ) → ชีท "สาวไหม _RPM"
+// ══════════════════════════════════════════════
+var roundOrderId='', roundOrderData=null, roundTimeTouched=false;
+function buildRoundUI(){
+  var hs=document.getElementById('roundHour');
+  if(!hs.childElementCount){
+    var o='<option value="">--</option>',i;
+    for(i=3;i<=23;i++)o+='<option value="'+downPad(i)+'">'+downPad(i)+'</option>';
+    hs.innerHTML=o;
+    o='<option value="">--</option>';
+    for(i=0;i<60;i+=5)o+='<option value="'+downPad(i)+'">'+downPad(i)+'</option>';
+    document.getElementById('roundMin').innerHTML=o;
+  }
+  if(!roundTimeTouched)setRoundTimeNow();
+}
+// ค่าเริ่มต้น = เวลาปัจจุบัน ปัดนาทีลงเป็นช่วง 5 นาที (ก่อน 03:00 ไม่มีในรายการ ให้เลือกเอง)
+function setRoundTimeNow(){
+  var now=new Date(),h=now.getHours(),m=Math.floor(now.getMinutes()/5)*5;
+  document.getElementById('roundHour').value=h>=3?downPad(h):'';
+  document.getElementById('roundMin').value=h>=3?downPad(m):'';
+  roundRefreshTime();
+}
+function roundRefreshTime(){
+  var hs=document.getElementById('roundHour'),ms=document.getElementById('roundMin');
+  if(hs.value)hs.classList.remove('input-err');
+  if(ms.value)ms.classList.remove('input-err');
+  document.getElementById('roundS2').classList.toggle('done',!!(hs.value&&ms.value));
+}
+function roundTimeChanged(){roundTimeTouched=true;roundRefreshTime()}
+// ความเร็วรอบ: จำนวนจริงมากกว่า 0 (รับเฉพาะตัวเลขและจุดทศนิยม)
+function parseRpm(v){
+  v=String(v||'').trim();
+  if(!/^\d+(\.\d+)?$|^\.\d+$/.test(v))return null;
+  var n=parseFloat(v);return n>0?n:null;
+}
+function roundRpmChanged(){
+  var el=document.getElementById('roundRpm');el.classList.remove('input-err');
+  document.getElementById('roundS3').classList.toggle('done',parseRpm(el.value)!==null);
+}
+function fetchRoundOrder(orderId){
+  showLoading('กำลังค้นหาใบสั่งผลิต...');
+  var fail=function(msg){
+    toast(msg,'err');roundOrderId='';roundOrderData=null;
+    setFV('roundOrderDisplay','ยังไม่ได้ระบุ',false);
+    document.getElementById('roundOrderInfo').style.display='none';
+    document.getElementById('roundS1').classList.remove('done');
+  };
+  callAPI('getOrderLatest',{orderId:orderId},function(res){
+    hideLoading();
+    if(orderId!==roundOrderId)return; // สแกนใบใหม่ไปแล้ว
+    if(res&&res.success){
+      roundOrderData=res.data||{};
+      document.getElementById('roundS1').classList.add('done');
+      var d=roundOrderData;
+      document.getElementById('roundOrderGrid').innerHTML=
+        '<div><div class="down-info-label">รหัสใบสั่งผลิต</div><div class="down-info-value">'+escH(orderId)+'</div></div>'+
+        '<div><div class="down-info-label">เครื่องจักร</div><div class="down-info-value">'+escH(d.machine||'-')+'</div></div>'+
+        '<div><div class="down-info-label">เกรด</div><div class="down-info-value">'+escH(d.grade||'-')+'</div></div>'+
+        '<div><div class="down-info-label">ขนาด</div><div class="down-info-value">'+escH(d.size||'-')+'</div></div>';
+      document.getElementById('roundOrderInfo').style.display='block';
+    } else fail((res&&res.message)||'ไม่พบรหัสใบสั่งผลิตนี้');
+  },function(e){hideLoading();if(orderId===roundOrderId)fail('เกิดข้อผิดพลาด: '+e)});
+}
+function saveRoundData(){
+  if(!roundOrderId||!roundOrderData){toast('กรุณาสแกน QR ใบสั่งผลิตก่อน','err');downFocus('roundOrderDisplay');return}
+  var hs=document.getElementById('roundHour'),ms=document.getElementById('roundMin');
+  if(!hs.value||!ms.value){
+    toast('กรุณาเลือกเวลาที่เปลี่ยนความเร็วรอบ (ชั่วโมง และ นาที)','err');
+    if(!hs.value)hs.classList.add('input-err');if(!ms.value)ms.classList.add('input-err');
+    downFocus('roundTimeRow');return;
+  }
+  var re=document.getElementById('roundRpm'),rpm=parseRpm(re.value);
+  if(rpm===null){
+    toast(re.value.trim()?'ความเร็วรอบต้องเป็นตัวเลขมากกว่า 0 (ใช้จุดเป็นทศนิยม)':'กรุณากรอกความเร็วรอบ','err');
+    re.classList.add('input-err');downFocus('roundRpm');re.focus();return;
+  }
+  var time=hs.value+':'+ms.value,machine=roundOrderData.machine||'';
+  var payload={orderId:roundOrderId,changeTime:time,rpm:rpm,note:document.getElementById('roundNote').value.trim(),leaderCode:leaderCode};
+  var btn=document.getElementById('roundSubmitBtn');btn.disabled=true;
+  showLoading('กำลังบันทึกข้อมูล...');
+  callAPI('saveRpm',{payload:payload},function(res){
+    hideLoading();btn.disabled=false;
+    if(res&&res.success){
+      showSuccess('บันทึกสำเร็จ','บันทึกเปลี่ยนรอบ'+(machine?' เครื่อง '+machine:'')+' เวลา '+time+' น. ความเร็วรอบ '+rpm+' เรียบร้อยแล้ว',function(){resetRoundUI()});
+    } else toast('บันทึกไม่สำเร็จ: '+((res&&res.message)||'ไม่ทราบสาเหตุ'),'err');
+  },function(e){hideLoading();btn.disabled=false;toast('เกิดข้อผิดพลาด: '+e,'err')});
+}
+function resetRoundUI(){
+  roundOrderId='';roundOrderData=null;roundTimeTouched=false;
+  setFV('roundOrderDisplay','ยังไม่ได้ระบุ',false);
+  document.getElementById('roundOrderInfo').style.display='none';
+  ['roundS1','roundS2','roundS3'].forEach(function(id){document.getElementById(id).classList.remove('done')});
+  var re=document.getElementById('roundRpm');re.value='';re.classList.remove('input-err');
+  document.getElementById('roundNote').value='';
+  ['roundHour','roundMin'].forEach(function(id){document.getElementById(id).classList.remove('input-err')});
+  if(document.getElementById('roundHour').childElementCount)setRoundTimeNow();
+  var tp=document.getElementById('tabRound');if(tp)tp.scrollTop=0;
 }
 
 // FETCH PLAN
@@ -2159,15 +2817,26 @@ function fetchPlanData(){
 // HANDLE SAVE
 function handleSave(){
   clearAllErr();
+  if(!machineVal){toast('กรุณาสแกน QR เครื่องจักรก่อน','err');document.getElementById('machineDisplay').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!orderVal){toast('กรุณาสแกน QR ใบสั่งผลิตก่อน','err');document.getElementById('orderDisplay').scrollIntoView({behavior:'smooth',block:'center'});return}
+  if(!currentPlan){toast('ใบสั่งผลิตยังไม่ผ่านการตรวจสอบ กรุณาสแกนใหม่','err');document.getElementById('orderDisplay').scrollIntoView({behavior:'smooth',block:'center'});return}
   var checks=[].slice.call(document.querySelectorAll('.check-pill.on input')).map(function(c){return c.value});
+  if(prodMode==='start'){
+    var hasErr=false;
+    var srd=rawNum('startRounds');
+    var sak=rawNum('startAuk');
+    if(srd===''){setErr('startRounds','กรุณากรอกจำนวนรอบ');hasErr=true}
+    if(sak===''){setErr('startAuk','กรุณากรอกจำนวนอัก');hasErr=true}
+    if(hasErr){toast('กรุณากรอกข้อมูลให้ครบ','err');var fe=document.querySelector('.input-err');if(fe)fe.scrollIntoView({behavior:'smooth',block:'center'});return}
+  }
   if(prodMode==='stop'){
     var hasErr=false;
     var ct=document.getElementById('changeTime').value;
-    var rd=document.getElementById('rounds').value;
-    var ak=document.getElementById('totalAuk').value;
+    var rd=rawNum('rounds');
+    var ak=rawNum('totalAuk');
     if(!ct||Number(ct)<0){setErr('changeTime','กรุณากรอกเวลาเปลี่ยนอัก');hasErr=true}
-    if(!rd||Number(rd)<=0){setErr('rounds','กรุณากรอกจำนวนรอบ');hasErr=true}
-    if(!ak||Number(ak)<=0){setErr('totalAuk','กรุณากรอกจำนวนอัก');hasErr=true}
+    if(rd===''){setErr('rounds','กรุณากรอกจำนวนรอบ');hasErr=true}
+    if(ak===''){setErr('totalAuk','กรุณากรอกจำนวนอัก');hasErr=true}
     if(checks.length===0){var cg=document.querySelector('.check-grid');if(cg){cg.classList.add('check-grid-err');var d2=document.createElement('div');d2.className='field-err-msg check-grid-err-msg';d2.style.marginTop='8px';d2.innerHTML='<i class="fa-solid fa-circle-exclamation"></i>กรุณาเลือกสถานะรังและน้ำอย่างน้อย 1 รายการ';cg.parentNode.appendChild(d2)}hasErr=true}
     if(hasErr){toast('กรุณากรอกข้อมูลให้ครบ','err');var fe=document.querySelector('.input-err,.photo-btn-err,.check-grid-err');if(fe)fe.scrollIntoView({behavior:'smooth',block:'center'});return}
   }
@@ -2181,8 +2850,8 @@ function handleSave(){
     cocoonType:currentPlan?currentPlan.cocoonType:'',species:currentPlan?currentPlan.species:'',
     shiftLeader1:currentPlan?currentPlan.shiftLeader1:'',shiftLeader2:currentPlan?currentPlan.shiftLeader2:'',
     changeTime:document.getElementById('changeTime')?document.getElementById('changeTime').value||0:0,
-    rounds:document.getElementById('rounds')?document.getElementById('rounds').value||0:0,
-    totalAuk:document.getElementById('totalAuk')?document.getElementById('totalAuk').value||0:0,
+    rounds:parseInt(prodMode==='start'?rawNum('startRounds'):rawNum('rounds'),10)||0,
+    totalAuk:parseInt(prodMode==='start'?rawNum('startAuk'):rawNum('totalAuk'),10)||0,
     notes:checks.join(', '),
     extraNote:document.getElementById('extraNote')?document.getElementById('extraNote').value.trim():'',
     leaderCode:leaderCode
